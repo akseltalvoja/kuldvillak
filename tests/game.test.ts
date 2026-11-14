@@ -1,0 +1,259 @@
+import { describe, expect, test } from 'vitest'
+import { createInitialState, reduce } from '../src/game/reducer'
+import { allCluesUsed, allTeamsLockedOut, canUndo, isClueUsed, rankedTeams, winners } from '../src/game/selectors'
+import { validateTeams } from '../src/game/teams'
+import { HISTORY_LIMIT, type Action, type GameState } from '../src/game/types'
+
+const teams = [
+  { name: 'Punased', color: '#e63946' },
+  { name: 'Rohelised', color: '#2a9d5c' },
+  { name: 'Kuldsed', color: '#f5c542' },
+]
+
+function run(state: GameState, ...actions: Action[]): GameState {
+  return actions.reduce(reduce, state)
+}
+
+function started(): GameState {
+  return reduce(createInitialState(), { type: 'startGame', gameId: 'g', teams })
+}
+
+const open = (c = 0, i = 0, value = (i + 1) * 100): Action => ({ type: 'selectClue', categoryIndex: c, clueIndex: i, value })
+const scores = (s: GameState) => s.teams.map((t) => t.score)
+
+describe('startGame', () => {
+  test('creates teams with ids, trimmed names, zero scores and moves to the board', () => {
+    const s = reduce(createInitialState(), {
+      type: 'startGame',
+      gameId: 'g',
+      teams: [
+        { name: '  A ', color: 'red' },
+        { name: 'B', color: 'blue' },
+      ],
+    })
+    expect(s.phase).toBe('board')
+    expect(s.teams).toEqual([
+      { id: 't1', name: 'A', color: 'red', score: 0 },
+      { id: 't2', name: 'B', color: 'blue', score: 0 },
+    ])
+  })
+
+  test('rejects invalid teams without changing state', () => {
+    const initial = createInitialState()
+    const bad = (t: { name: string; color: string }[]) => reduce(initial, { type: 'startGame', gameId: 'g', teams: t })
+    expect(bad([teams[0]])).toBe(initial)
+    expect(bad([teams[0], { name: ' punased ', color: 'x' }])).toBe(initial)
+    expect(bad([teams[0], { name: '', color: 'x' }])).toBe(initial)
+    expect(bad(Array.from({ length: 7 }, (_, i) => ({ name: `T${i}`, color: 'x' })))).toBe(initial)
+  })
+
+  test('cannot restart a running game', () => {
+    const s = started()
+    expect(reduce(s, { type: 'startGame', gameId: 'g', teams })).toBe(s)
+  })
+})
+
+describe('validateTeams', () => {
+  test('reports each problem', () => {
+    expect(validateTeams(teams)).toEqual([])
+    expect(validateTeams([teams[0]])).toContainEqual({ code: 'tooFew' })
+    expect(validateTeams([teams[0], { name: 'Punased', color: 'x' }])).toContainEqual({ code: 'duplicateName', index: 1 })
+    expect(validateTeams([teams[0], { name: 'B', color: ' ' }])).toContainEqual({ code: 'missingColor', index: 1 })
+  })
+})
+
+describe('clue flow', () => {
+  test('selecting a clue opens it with a hidden answer', () => {
+    const s = run(started(), open(1, 2))
+    expect(s.phase).toBe('clue')
+    expect(s.active).toEqual({ categoryIndex: 1, clueIndex: 2, value: 300, lockedOut: [], answerPublic: false })
+  })
+
+  test('selecting is ignored outside the board, when out of range, or when used', () => {
+    const s = started()
+    expect(reduce(createInitialState(), open())).toEqual(createInitialState())
+    expect(reduce(s, open(5, 0))).toBe(s)
+    expect(reduce(s, open(0, 5))).toBe(s)
+    expect(reduce(s, open(-1, 0))).toBe(s)
+    expect(reduce(s, open(0, 0, 0))).toBe(s)
+    const inClue = run(s, open())
+    expect(reduce(inClue, open(1, 1))).toBe(inClue)
+    const used = run(s, open(), { type: 'closeClue' })
+    expect(reduce(used, open())).toBe(used)
+  })
+
+  test('correct answer adds the value, marks the clue used and returns to the board', () => {
+    const s = run(started(), open(0, 2), { type: 'answerCorrect', teamId: 't2' })
+    expect(scores(s)).toEqual([0, 300, 0])
+    expect(s.phase).toBe('board')
+    expect(s.active).toBeNull()
+    expect(isClueUsed(s, 0, 2)).toBe(true)
+  })
+
+  test('wrong answer deducts, locks the team out and keeps the clue open', () => {
+    const s = run(started(), open(0, 1), { type: 'answerWrong', teamId: 't1' })
+    expect(scores(s)).toEqual([-200, 0, 0])
+    expect(s.phase).toBe('clue')
+    expect(s.active?.lockedOut).toEqual(['t1'])
+  })
+
+  test('scores can go negative and a locked-out team cannot answer again', () => {
+    const s = run(started(), open(0, 0), { type: 'answerWrong', teamId: 't1' })
+    expect(scores(s)).toEqual([-100, 0, 0])
+    expect(reduce(s, { type: 'answerWrong', teamId: 't1' })).toBe(s)
+    expect(reduce(s, { type: 'answerCorrect', teamId: 't1' })).toBe(s)
+  })
+
+  test('another team can answer correctly after a wrong answer', () => {
+    const s = run(started(), open(0, 3), { type: 'answerWrong', teamId: 't1' }, { type: 'answerCorrect', teamId: 't3' })
+    expect(scores(s)).toEqual([-400, 0, 400])
+    expect(s.phase).toBe('board')
+    expect(isClueUsed(s, 0, 3)).toBe(true)
+  })
+
+  test('unknown team is ignored', () => {
+    const s = run(started(), open())
+    expect(reduce(s, { type: 'answerCorrect', teamId: 'nope' })).toBe(s)
+    expect(reduce(s, { type: 'answerWrong', teamId: 'nope' })).toBe(s)
+  })
+
+  test('when all teams are locked out the clue stays open until the host closes it', () => {
+    const s = run(
+      started(),
+      open(0, 0),
+      { type: 'answerWrong', teamId: 't1' },
+      { type: 'answerWrong', teamId: 't2' },
+      { type: 'answerWrong', teamId: 't3' },
+    )
+    expect(allTeamsLockedOut(s)).toBe(true)
+    expect(s.phase).toBe('clue')
+    const closed = reduce(s, { type: 'closeClue' })
+    expect(closed.phase).toBe('board')
+    expect(isClueUsed(closed, 0, 0)).toBe(true)
+    expect(scores(closed)).toEqual([-100, -100, -100])
+  })
+
+  test('closeClue (nobody got it) changes no score', () => {
+    const s = run(started(), open(), { type: 'closeClue' })
+    expect(scores(s)).toEqual([0, 0, 0])
+    expect(isClueUsed(s, 0, 0)).toBe(true)
+  })
+
+  test('cancelClue returns to the board and leaves the clue unused', () => {
+    const s = run(started(), open(), { type: 'cancelClue' })
+    expect(s.phase).toBe('board')
+    expect(s.active).toBeNull()
+    expect(isClueUsed(s, 0, 0)).toBe(false)
+  })
+
+  test('revealAnswer makes the answer public once', () => {
+    const s = run(started(), open(), { type: 'revealAnswer' })
+    expect(s.active?.answerPublic).toBe(true)
+    expect(reduce(s, { type: 'revealAnswer' })).toBe(s)
+    expect(reduce(started(), { type: 'revealAnswer' }).phase).toBe('board')
+  })
+
+  test('answers can still be awarded after the answer is public', () => {
+    const s = run(started(), open(0, 0), { type: 'revealAnswer' }, { type: 'answerCorrect', teamId: 't1' })
+    expect(scores(s)).toEqual([100, 0, 0])
+  })
+
+  test('clue actions are ignored on the board', () => {
+    const s = started()
+    for (const a of [{ type: 'closeClue' }, { type: 'cancelClue' }, { type: 'answerCorrect', teamId: 't1' }] as Action[]) {
+      expect(reduce(s, a)).toBe(s)
+    }
+  })
+})
+
+describe('finishing', () => {
+  test('finishGame moves from the board to the winner screen, and only from the board', () => {
+    const s = started()
+    expect(reduce(s, { type: 'finishGame' }).phase).toBe('winner')
+    const inClue = run(s, open())
+    expect(reduce(inClue, { type: 'finishGame' })).toBe(inClue)
+  })
+
+  test('allCluesUsed is true after all 25 clues are closed', () => {
+    const actions: Action[] = []
+    for (let c = 0; c < 5; c++) for (let i = 0; i < 5; i++) actions.push(open(c, i), { type: 'closeClue' })
+    const s = run(started(), ...actions)
+    expect(allCluesUsed(s)).toBe(true)
+    expect(allCluesUsed(started())).toBe(false)
+  })
+
+  test('winners returns every team on a tie, rankedTeams sorts by score', () => {
+    const s = run(
+      started(),
+      open(0, 0),
+      { type: 'answerCorrect', teamId: 't1' },
+      open(0, 1),
+      { type: 'answerCorrect', teamId: 't3' },
+    )
+    expect(scores(s)).toEqual([100, 0, 200])
+    expect(winners(s).map((t) => t.id)).toEqual(['t3'])
+    expect(rankedTeams(s).map((t) => t.id)).toEqual(['t3', 't1', 't2'])
+
+    const tied = run(s, open(1, 0), { type: 'answerCorrect', teamId: 't1' })
+    expect(winners(tied).map((t) => t.id)).toEqual(['t1', 't3'].sort())
+    expect(winners(started())).toHaveLength(3) // all zero: everyone tied
+    expect(winners(createInitialState())).toEqual([])
+  })
+})
+
+describe('undo', () => {
+  test('does nothing without history', () => {
+    const s = started()
+    expect(canUndo(s)).toBe(false)
+    expect(reduce(s, { type: 'undo' })).toBe(s)
+  })
+
+  test('reverts a score award and reopens the clue', () => {
+    const before = run(started(), open(0, 1))
+    const after = reduce(before, { type: 'answerCorrect', teamId: 't1' })
+    const undone = reduce(after, { type: 'undo' })
+    expect(undone).toEqual(before)
+    expect(undone.phase).toBe('clue')
+    expect(isClueUsed(undone, 0, 1)).toBe(false)
+  })
+
+  test('is multi-level and restores lockouts, reveal and selection step by step', () => {
+    const s0 = started()
+    const s1 = reduce(s0, open(0, 0))
+    const s2 = reduce(s1, { type: 'answerWrong', teamId: 't1' })
+    const s3 = reduce(s2, { type: 'revealAnswer' })
+    let s = s3
+    s = reduce(s, { type: 'undo' })
+    expect(s).toEqual(s2)
+    s = reduce(s, { type: 'undo' })
+    expect(s).toEqual(s1)
+    s = reduce(s, { type: 'undo' })
+    expect(s).toEqual(s0)
+    expect(canUndo(s)).toBe(false)
+  })
+
+  test('can undo finishGame', () => {
+    const board = started()
+    const done = reduce(board, { type: 'finishGame' })
+    expect(reduce(done, { type: 'undo' })).toEqual(board)
+  })
+
+  test('mute is not undoable and survives undo', () => {
+    const s = run(started(), open(), { type: 'toggleMute' }, { type: 'undo' })
+    expect(s.muted).toBe(true)
+    expect(s.phase).toBe('board')
+  })
+
+  test('history is capped', () => {
+    let s = started()
+    for (let n = 0; n < HISTORY_LIMIT + 20; n++) s = run(s, open(0, 0), { type: 'cancelClue' })
+    expect(s.history.length).toBe(HISTORY_LIMIT)
+  })
+})
+
+describe('newGame', () => {
+  test('resets everything but keeps the mute setting', () => {
+    const s = run(started(), open(), { type: 'toggleMute' }, { type: 'newGame' })
+    expect(s).toEqual({ ...createInitialState(), muted: true })
+  })
+})

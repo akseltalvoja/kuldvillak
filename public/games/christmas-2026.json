@@ -1,0 +1,155 @@
+{
+  "title": "Jõulukuldvillak (näidismäng)",
+  "categories": [
+    {
+      "name": "Jõulutraditsioonid",
+      "clues": [
+        {
+          "value": 100,
+          "question": "Mis puu toome jõuludeks tuppa ja ehime?",
+          "answer": "Kuusk"
+        },
+        {
+          "value": 200,
+          "question": "Mis kuupäeval on jõululaupäev?",
+          "answer": "24. detsember"
+        },
+        {
+          "value": 300,
+          "question": "Mitu küünalt on traditsioonilisel advendipärjal?",
+          "answer": "Neli"
+        },
+        {
+          "value": 400,
+          "question": "Kes on rahvausus jõuluvana väikesed abilised, kes toovad kingitusi?",
+          "answer": "Päkapikud"
+        },
+        {
+          "value": 500,
+          "question": "Mis aastal pandi Tallinna Raekoja platsile väidetavalt Euroopa esimene jõulukuusk?",
+          "answer": "1441"
+        }
+      ]
+    },
+    {
+      "name": "Jõulumaailm",
+      "clues": [
+        {
+          "value": 100,
+          "question": "Mis riigis asub Jõuluvana ametlik kodu Rovaniemis?",
+          "answer": "Soome"
+        },
+        {
+          "value": 200,
+          "question": "Mis nime all tuntakse Jõuluvana inglise keeles?",
+          "answer": "Santa Claus (või Father Christmas)"
+        },
+        {
+          "value": 300,
+          "question": "Kes komponeeris jõuluajal sageli lavale toodava balleti „Pähklipureja“?",
+          "answer": "Pjotr Tšaikovski"
+        },
+        {
+          "value": 400,
+          "question": "Mis riigis on jõuluajal levinud traditsioon osta kana kiirtoidurestoranist KFC?",
+          "answer": "Jaapan"
+        },
+        {
+          "value": 500,
+          "question": "Millisest Kesk-Ameerika riigist pärineb jõulutäht ehk poinsettia?",
+          "answer": "Mehhiko"
+        }
+      ]
+    },
+    {
+      "name": "Loomad",
+      "clues": [
+        {
+          "value": 100,
+          "question": "Mis loomad veavad Jõuluvana kelku?",
+          "answer": "Põhjapõdrad"
+        },
+        {
+          "value": 200,
+          "question": "Mis nime kannab kuulsaim punase ninaga põhjapõder?",
+          "answer": "Rudolf"
+        },
+        {
+          "value": 300,
+          "question": "Mis väike punase rinnaga lind on Inglismaal jõulukaartide klassikaline sümbol?",
+          "answer": "Punarind"
+        },
+        {
+          "value": 400,
+          "question": "Mitu põhjapõtra oli luuletuses „A Visit from St. Nicholas“ Jõuluvana kelgu ees?",
+          "answer": "Kaheksa"
+        },
+        {
+          "value": 500,
+          "question": "Mis aastal loodi Rudolfi lugu?",
+          "answer": "1939"
+        }
+      ]
+    },
+    {
+      "name": "Filmid ja muusika",
+      "clues": [
+        {
+          "value": 100,
+          "question": "Mis filmis jääb poiss jõuluajal üksi koju ja kaitseb maja röövlite eest?",
+          "answer": "Üksinda kodus"
+        },
+        {
+          "value": 200,
+          "question": "Mis roheline karvane tegelane üritab jõulud ära varastada?",
+          "answer": "Grinch"
+        },
+        {
+          "value": 300,
+          "question": "Kes laulab laulu „All I Want for Christmas Is You“?",
+          "answer": "Mariah Carey"
+        },
+        {
+          "value": 400,
+          "question": "Mis jõulufilmi peategelane on George Bailey?",
+          "answer": "It's a Wonderful Life"
+        },
+        {
+          "value": 500,
+          "question": "Mis aastal ilmus Wham!i laul „Last Christmas“?",
+          "answer": "1984"
+        }
+      ]
+    },
+    {
+      "name": "Talv ja toit",
+      "clues": [
+        {
+          "value": 100,
+          "question": "Mis on vee tahke olekuvorm?",
+          "answer": "Jää"
+        },
+        {
+          "value": 200,
+          "question": "Mitu päeva on detsembris?",
+          "answer": "31"
+        },
+        {
+          "value": 300,
+          "question": "Mis kuupäeva paiku on põhjapoolkeral aasta lühim päev?",
+          "answer": "21. detsember"
+        },
+        {
+          "value": 400,
+          "question": "Mitu kiirt on tavalisel lumehelbel?",
+          "answer": "Kuus"
+        },
+        {
+          "value": 500,
+          "question": "Mis nime kannab kuumast punasest veinist vürtsidega valmistatav jook?",
+          "answer": "Glögi"
+        }
+      ]
+    }
+  ]
+}

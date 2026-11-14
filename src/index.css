@@ -1,0 +1,24 @@
+@import 'tailwindcss';
+@import '@fontsource/inter';
+
+@theme {
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --color-board: #0b1f5c;
+  --color-board-deep: #06123a;
+  --color-gold: #f5c542;
+  --color-xmas-red: #c8102e;
+  --color-xmas-green: #1b7a43;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-board-deep);
+  color: white;
+  font-family: var(--font-sans);
+}

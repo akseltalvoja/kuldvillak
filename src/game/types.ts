@@ -1,0 +1,69 @@
+import { z } from 'zod'
+import { CATEGORY_COUNT, CLUE_VALUES } from '../content/schema'
+
+/** Bump whenever the shape of GameState changes. Older saves are then discarded, never loaded. */
+export const STATE_VERSION = 1
+
+export const MIN_TEAMS = 2
+export const MAX_TEAMS = 6
+export const HISTORY_LIMIT = 50
+
+const index = (max: number) => z.number().int().min(0).max(max - 1)
+
+export const TeamSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  color: z.string().min(1),
+  score: z.number().int(),
+})
+
+export const ActiveClueSchema = z.object({
+  categoryIndex: index(CATEGORY_COUNT),
+  clueIndex: index(CLUE_VALUES.length),
+  value: z.number().int().positive(),
+  /** Team ids that already answered wrongly on this clue. */
+  lockedOut: z.array(z.string()),
+  /** Whether the TV may show the answer. */
+  answerPublic: z.boolean(),
+})
+
+export const PhaseSchema = z.enum(['setup', 'board', 'clue', 'winner'])
+
+/** The part of the state that undo restores. */
+const UndoableSchema = z.object({
+  phase: PhaseSchema,
+  teams: z.array(TeamSchema),
+  /** Keys from clueKey(), e.g. "2-3". */
+  usedClues: z.array(z.string()),
+  active: ActiveClueSchema.nullable(),
+})
+
+export const GameStateSchema = UndoableSchema.extend({
+  version: z.literal(STATE_VERSION),
+  gameId: z.string(),
+  history: z.array(UndoableSchema),
+  muted: z.boolean(),
+})
+
+export type Team = z.infer<typeof TeamSchema>
+export type ActiveClue = z.infer<typeof ActiveClueSchema>
+export type Phase = z.infer<typeof PhaseSchema>
+export type Snapshot = z.infer<typeof UndoableSchema>
+export type GameState = z.infer<typeof GameStateSchema>
+
+export type TeamInput = { name: string; color: string }
+
+export type Action =
+  | { type: 'startGame'; gameId: string; teams: TeamInput[] }
+  | { type: 'selectClue'; categoryIndex: number; clueIndex: number; value: number }
+  | { type: 'revealAnswer' }
+  | { type: 'answerCorrect'; teamId: string }
+  | { type: 'answerWrong'; teamId: string }
+  /** Nobody got it / done: closes the clue and marks it used. */
+  | { type: 'closeClue' }
+  /** Opened by mistake: back to the board, clue stays unused. Score changes already made are kept (use undo). */
+  | { type: 'cancelClue' }
+  | { type: 'finishGame' }
+  | { type: 'undo' }
+  | { type: 'toggleMute' }
+  | { type: 'newGame' }
