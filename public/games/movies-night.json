@@ -1,0 +1,156 @@
+
+{
+  "title": "Filmi kuldvillak",
+  "categories": [
+    {
+      "name": "Filmiikoonid",
+      "clues": [
+        {
+          "value": 100,
+          "question": "Mis filmi tegelane ütleb kuulsa lause „I'll be back“?",
+          "answer": "Terminator"
+        },
+        {
+          "value": 200,
+          "question": "Millise filmisarja peategelane on arheoloog Indiana Jones?",
+          "answer": "Indiana Jones"
+        },
+        {
+          "value": 300,
+          "question": "Mis nime kannab laev filmis „Titanic“?",
+          "answer": "RMS Titanic"
+        },
+        {
+          "value": 400,
+          "question": "Millises filmis ütleb tegelane: „Here's looking at you, kid“?",
+          "answer": "Casablanca"
+        },
+        {
+          "value": 500,
+          "question": "Mis oli esimene täispikk animafilm, mille tootis Walt Disney?",
+          "answer": "Lumivalgeke ja seitse pöialpoissi"
+        }
+      ]
+    },
+    {
+      "name": "Hollywoodi näitlejad",
+      "clues": [
+        {
+          "value": 100,
+          "question": "Milline näitleja mängib Jack Sparrow'd filmisarjas „Kariibi mere piraadid“?",
+          "answer": "Johnny Depp"
+        },
+        {
+          "value": 200,
+          "question": "Kes mängib Iron Mani Marveli filmides?",
+          "answer": "Robert Downey Jr."
+        },
+        {
+          "value": 300,
+          "question": "Milline näitleja mängis Forrest Gumpi samanimelises filmis?",
+          "answer": "Tom Hanks"
+        },
+        {
+          "value": 400,
+          "question": "Kes mängis Jokerit 2019. aasta filmis „Joker“?",
+          "answer": "Joaquin Phoenix"
+        },
+        {
+          "value": 500,
+          "question": "Milline näitleja on võitnud kõige rohkem meesnäitleja Oscareid parima meespeaosa kategoorias?",
+          "answer": "Daniel Day-Lewis (3 Oscarit)"
+        }
+      ]
+    },
+    {
+      "name": "Režissöörid ja filmiajalugu",
+      "clues": [
+        {
+          "value": 100,
+          "question": "Milline režissöör lavastas filmi „Jurassic Park“?",
+          "answer": "Steven Spielberg"
+        },
+        {
+          "value": 200,
+          "question": "Milline režissöör on tuntud filmide „Titanic“ ja „Avatar“ poolest?",
+          "answer": "James Cameron"
+        },
+        {
+          "value": 300,
+          "question": "Milline režissöör lavastas triloogia „Sõrmuste isand“?",
+          "answer": "Peter Jackson"
+        },
+        {
+          "value": 400,
+          "question": "Mis aastal toimus esimene Oscarite jagamise tseremoonia?",
+          "answer": "1929"
+        },
+        {
+          "value": 500,
+          "question": "Milline režissöör lavastas filmi „Pulp Fiction“?",
+          "answer": "Quentin Tarantino"
+        }
+      ]
+    },
+    {
+      "name": "Filmide maailm",
+      "clues": [
+        {
+          "value": 100,
+          "question": "Mis on Harry Potteri võlukepi valmistaja nimi?",
+          "answer": "Ollivander"
+        },
+        {
+          "value": 200,
+          "question": "Millises väljamõeldud riigis toimub suurem osa filmist „Black Panther“?",
+          "answer": "Wakanda"
+        },
+        {
+          "value": 300,
+          "question": "Mis nime kannab Neo tegelane filmis „Matrix“ tema pärisnime järgi?",
+          "answer": "Thomas Anderson"
+        },
+        {
+          "value": 400,
+          "question": "Millise planeedi kõrbes toimub suurem osa filmisarja „Dune“ tegevusest?",
+          "answer": "Arrakis"
+        },
+        {
+          "value": 500,
+          "question": "Mis on filmis „Inception“ Leonardo DiCaprio tegelase nimi?",
+          "answer": "Dom Cobb"
+        }
+      ]
+    },
+    {
+      "name": "Animatsioon ja multifilmid",
+      "clues": [
+        {
+          "value": 100,
+          "question": "Mis on Shreki parima sõbra eesli nimi?",
+          "answer": "Eesel (Donkey)"
+        },
+        {
+          "value": 200,
+          "question": "Millise animatsioonistuudio loodud on film „Toy Story“?",
+          "answer": "Pixar"
+        },
+        {
+          "value": 300,
+          "question": "Mis on Nemo isa nimi filmis „Finding Nemo“?",
+          "answer": "Marlin"
+        },
+        {
+          "value": 400,
+          "question": "Milline Jaapani animatsioonistuudio lõi filmid „Minu naaber Totoro“ ja „Vaimudest viidud“?",
+          "answer": "Studio Ghibli"
+        },
+        {
+          "value": 500,
+          "question": "Milline oli esimene täispikk arvutianimatsiooniga mängufilm?",
+          "answer": "Toy Story (1995)"
+        }
+      ]
+    }
+  ]
+}
