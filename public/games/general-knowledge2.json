@@ -1,0 +1,156 @@
+
+{
+  "title": "Üldteadmiste kuldvillak TEST",
+  "categories": [
+    {
+      "name": "Geograafia",
+      "clues": [
+        {
+          "value": 100,
+          "question": "Mis on maailma suurim ookean?",
+          "answer": "Vaikne ookean"
+        },
+        {
+          "value": 200,
+          "question": "Mis on Austraalia pealinn?",
+          "answer": "Canberra"
+        },
+        {
+          "value": 300,
+          "question": "Millist jõge peetakse maailma pikimaks?",
+          "answer": "Niilus"
+        },
+        {
+          "value": 400,
+          "question": "Mitu riiki kuulub ÜRO liikmesriikide hulka?",
+          "answer": "193"
+        },
+        {
+          "value": 500,
+          "question": "Milline on maailma väikseim iseseisev riik pindala järgi?",
+          "answer": "Vatikan"
+        }
+      ]
+    },
+    {
+      "name": "Ajalugu",
+      "clues": [
+        {
+          "value": 100,
+          "question": "Mis aastal lõppes Teine maailmasõda?",
+          "answer": "1945"
+        },
+        {
+          "value": 200,
+          "question": "Kes oli esimene inimene, kes astus Kuu pinnale?",
+          "answer": "Neil Armstrong"
+        },
+        {
+          "value": 300,
+          "question": "Milline impeerium ehitas kuulsa Colosseumi?",
+          "answer": "Rooma impeerium"
+        },
+        {
+          "value": 400,
+          "question": "Mis aastal langes Berliini müür?",
+          "answer": "1989"
+        },
+        {
+          "value": 500,
+          "question": "Kes oli Prantsusmaa keiser, kes sai lõplikult lüüa Waterloo lahingus?",
+          "answer": "Napoleon Bonaparte"
+        }
+      ]
+    },
+    {
+      "name": "Teadus ja loodus",
+      "clues": [
+        {
+          "value": 100,
+          "question": "Milline planeet on Päikesele kõige lähemal?",
+          "answer": "Merkuur"
+        },
+        {
+          "value": 200,
+          "question": "Mis gaasi vajavad inimesed hingamiseks?",
+          "answer": "Hapnik"
+        },
+        {
+          "value": 300,
+          "question": "Mitu hammast on tavaliselt täiskasvanud inimesel koos tarkusehammastega?",
+          "answer": "32"
+        },
+        {
+          "value": 400,
+          "question": "Milline on inimkeha suurim organ?",
+          "answer": "Nahk"
+        },
+        {
+          "value": 500,
+          "question": "Mis on keemilise elemendi tähis W?",
+          "answer": "Volfram"
+        }
+      ]
+    },
+    {
+      "name": "Popkultuur ja meelelahutus",
+      "clues": [
+        {
+          "value": 100,
+          "question": "Millises filmisarjas on tegelane nimega Darth Vader?",
+          "answer": "Star Wars"
+        },
+        {
+          "value": 200,
+          "question": "Milline bänd avaldas albumi „Abbey Road“?",
+          "answer": "The Beatles"
+        },
+        {
+          "value": 300,
+          "question": "Mis on Harry Potteri kooli nimi?",
+          "answer": "Sigatüükas (Hogwarts)"
+        },
+        {
+          "value": 400,
+          "question": "Milline artist on tuntud hüüdnimega „King of Pop“?",
+          "answer": "Michael Jackson"
+        },
+        {
+          "value": 500,
+          "question": "Mis aastal ilmus esimene iPhone?",
+          "answer": "2007"
+        }
+      ]
+    },
+    {
+      "name": "Sport ja mängud",
+      "clues": [
+        {
+          "value": 100,
+          "question": "Mitu mängijat on ühe jalgpallimeeskonna väljakul korraga?",
+          "answer": "11"
+        },
+        {
+          "value": 200,
+          "question": "Millises spordialas kasutatakse mõisteid birdie ja eagle?",
+          "answer": "Golf"
+        },
+        {
+          "value": 300,
+          "question": "Kui pikk on ametlik maratonijooksu distants kilomeetrites?",
+          "answer": "42,195 km"
+        },
+        {
+          "value": 400,
+          "question": "Milline riik on võitnud kõige rohkem meeste jalgpalli maailmameistritiitleid?",
+          "answer": "Brasiilia"
+        },
+        {
+          "value": 500,
+          "question": "Kes oli esimene maletaja, kes sai ametlikuks klassikalise male maailmameistriks?",
+          "answer": "Wilhelm Steinitz"
+        }
+      ]
+    }
+  ]
+}

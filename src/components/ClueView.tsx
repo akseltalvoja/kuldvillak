@@ -50,13 +50,16 @@ export function ClueView({ category, clue, active, teams, dispatch }: Props) {
       <div className="grid grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-3">
         {teams.map((team) => {
           const locked = active.lockedOut.includes(team.id)
+          const awarded = active.correctTeamId === team.id
           return (
-            <div key={team.id} className="panel border-l-8 p-3" style={{ borderLeftColor: team.color }}>
+            <div key={team.id} className={`panel border-l-8 p-3 ${awarded ? 'score-winner' : ''}`} style={{ borderLeftColor: team.color }}>
               <div className="mb-2 flex items-baseline justify-between gap-2">
                 <span className="truncate font-semibold">{team.name}</span>
                 <span className={`font-display text-xl font-bold tabular-nums ${team.score < 0 ? 'text-red-400' : 'text-gold'}`}>{team.score}</span>
               </div>
-              {locked ? (
+              {awarded ? (
+                <div className="text-good font-bold">{et.clue.awarded}</div>
+              ) : active.correctTeamId ? null : locked ? (
                 <div className="text-sm text-white/50">{et.clue.lockedOut}</div>
               ) : (
                 <div className="flex gap-2">
@@ -95,7 +98,7 @@ export function ClueView({ category, clue, active, teams, dispatch }: Props) {
         <button
           type="button"
           onClick={() => dispatch({ type: 'closeClue' })}
-          className={`btn font-bold ${everyoneOut ? 'btn-gold' : ''}`}
+          className={`btn font-bold ${everyoneOut || active.answerPublic ? 'btn-gold' : ''}`}
         >
           {active.answerPublic ? et.clue.done : et.clue.nobody}
         </button>

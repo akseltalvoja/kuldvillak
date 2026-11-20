@@ -83,12 +83,24 @@ describe('clue flow', () => {
     expect(reduce(used, open())).toBe(used)
   })
 
-  test('correct answer adds the value, marks the clue used and returns to the board', () => {
-    const s = run(started(), open(0, 2), { type: 'answerCorrect', teamId: 't2' })
-    expect(scores(s)).toEqual([0, 300, 0])
+  test('correct answer adds the value, reveals the answer and keeps the clue open until closed', () => {
+    const answered = run(started(), open(0, 2), { type: 'answerCorrect', teamId: 't2' })
+    expect(scores(answered)).toEqual([0, 300, 0])
+    expect(answered.phase).toBe('clue')
+    expect(answered.active?.answerPublic).toBe(true)
+    expect(answered.active?.correctTeamId).toBe('t2')
+    expect(answered.active?.lockedOut).toEqual([])
+    expect(isClueUsed(answered, 0, 2)).toBe(false)
+    // Once someone is right, no second award or penalty is possible.
+    expect(reduce(answered, { type: 'answerCorrect', teamId: 't2' })).toBe(answered)
+    expect(reduce(answered, { type: 'answerCorrect', teamId: 't1' })).toBe(answered)
+    expect(reduce(answered, { type: 'answerWrong', teamId: 't1' })).toBe(answered)
+
+    const s = reduce(answered, { type: 'closeClue' })
     expect(s.phase).toBe('board')
     expect(s.active).toBeNull()
     expect(isClueUsed(s, 0, 2)).toBe(true)
+    expect(scores(s)).toEqual([0, 300, 0])
   })
 
   test('wrong answer deducts, locks the team out and keeps the clue open', () => {
@@ -106,7 +118,7 @@ describe('clue flow', () => {
   })
 
   test('another team can answer correctly after a wrong answer', () => {
-    const s = run(started(), open(0, 3), { type: 'answerWrong', teamId: 't1' }, { type: 'answerCorrect', teamId: 't3' })
+    const s = run(started(), open(0, 3), { type: 'answerWrong', teamId: 't1' }, { type: 'answerCorrect', teamId: 't3' }, { type: 'closeClue' })
     expect(scores(s)).toEqual([-400, 0, 400])
     expect(s.phase).toBe('board')
     expect(isClueUsed(s, 0, 3)).toBe(true)
@@ -188,14 +200,16 @@ describe('finishing', () => {
       started(),
       open(0, 0),
       { type: 'answerCorrect', teamId: 't1' },
+      { type: 'closeClue' },
       open(0, 1),
       { type: 'answerCorrect', teamId: 't3' },
+      { type: 'closeClue' },
     )
     expect(scores(s)).toEqual([100, 0, 200])
     expect(winners(s).map((t) => t.id)).toEqual(['t3'])
     expect(rankedTeams(s).map((t) => t.id)).toEqual(['t3', 't1', 't2'])
 
-    const tied = run(s, open(1, 0), { type: 'answerCorrect', teamId: 't1' })
+    const tied = run(s, open(1, 0), { type: 'answerCorrect', teamId: 't1' }, { type: 'closeClue' })
     expect(winners(tied).map((t) => t.id)).toEqual(['t1', 't3'].sort())
     expect(winners(started())).toHaveLength(3) // all zero: everyone tied
     expect(winners(createInitialState())).toEqual([])
@@ -209,7 +223,7 @@ describe('undo', () => {
     expect(reduce(s, { type: 'undo' })).toBe(s)
   })
 
-  test('reverts a score award and reopens the clue', () => {
+  test('reverts a score award, including the reveal and lockout', () => {
     const before = run(started(), open(0, 1))
     const after = reduce(before, { type: 'answerCorrect', teamId: 't1' })
     const undone = reduce(after, { type: 'undo' })

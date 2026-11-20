@@ -43,6 +43,7 @@ function publicClue(game: GameState, content: Game): PublicClue | null {
     question: clue.question,
     lockedOut: active.lockedOut,
   }
+  if (active.correctTeamId) result.correctTeamId = active.correctTeamId
   if (clue.image) result.image = clue.image
   if (active.answerPublic) result.answer = clue.answer
   return result
