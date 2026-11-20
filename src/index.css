@@ -117,7 +117,7 @@ body {
   /* Chosen tile on the host board: a gold glow and slight lift, before the clue opens. */
   .tile-selected {
     z-index: 1;
-    animation: tile-select 650ms ease-out both;
+    animation: tile-select 1000ms ease-out both;
   }
   /* Content panels (question, scoreboard cards): same family as the tiles. */
   .panel {
