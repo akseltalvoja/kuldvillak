@@ -89,6 +89,7 @@ export const et = {
     correct: 'Õige',
     wrong: 'Vale',
     lockedOut: 'Välja langenud',
+    awarded: '✓ Punktid antud',
     nobody: 'Keegi ei teadnud',
     done: 'Valmis',
     allLockedOut: 'Kõik võistkonnad on välja langenud.',

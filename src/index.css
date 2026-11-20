@@ -153,6 +153,34 @@ body {
   .fade-in {
     animation: fade-in 220ms ease-out both;
   }
+
+  /* Team that just answered correctly: gold outline and glow (outline, so Tailwind's ring shadow is untouched). */
+  .score-winner {
+    outline: max(2px, 0.15vw) solid var(--color-gold);
+    filter: drop-shadow(0 0 0.8em color-mix(in srgb, var(--color-gold) 55%, transparent));
+  }
+
+  /* Score change feedback. Gains: green flash, slight pop, "+N" rises. Losses: red flash, "-N" sinks. */
+  .score-flash-up {
+    display: inline-block;
+    animation: flash-up 1.2s ease-out both;
+  }
+  .score-flash-down {
+    display: inline-block;
+    animation: flash-down 1.2s ease-out both;
+  }
+  .score-chip {
+    @apply font-display pointer-events-none absolute top-0 right-[1vw] text-[0.55em] font-bold;
+    text-shadow: 0 0.05em 0.2em rgb(0 0 0 / 0.7);
+  }
+  .score-chip-up {
+    color: #5dfc9a;
+    animation: chip-up 1.6s ease-out both;
+  }
+  .score-chip-down {
+    color: #ff7a7a;
+    animation: chip-down 1.6s ease-out both;
+  }
 }
 
 @keyframes tile-select {
@@ -168,6 +196,53 @@ body {
       inset 0 0 0 0.05em var(--color-gold),
       0 0 0.5em 0.12em color-mix(in srgb, var(--color-gold) 70%, transparent),
       0 0.15em 0.4em rgb(0 0 0 / 0.5);
+  }
+}
+
+@keyframes flash-up {
+  0% {
+    color: #5dfc9a;
+    transform: scale(1.18);
+  }
+  60% {
+    color: #5dfc9a;
+  }
+}
+
+@keyframes flash-down {
+  0%,
+  60% {
+    color: #ff7a7a;
+  }
+}
+
+@keyframes chip-up {
+  0% {
+    opacity: 0;
+    transform: translateY(0.4em);
+  }
+  20%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-0.5em);
+  }
+}
+
+@keyframes chip-down {
+  0% {
+    opacity: 0;
+    transform: translateY(-0.4em);
+  }
+  20%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0.5em);
   }
 }
 

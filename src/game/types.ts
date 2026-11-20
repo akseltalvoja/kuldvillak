@@ -25,6 +25,8 @@ export const ActiveClueSchema = z.object({
   lockedOut: z.array(z.string()),
   /** Whether the TV may show the answer. */
   answerPublic: z.boolean(),
+  /** The team that answered correctly, once someone did. Optional, so older saves still load. */
+  correctTeamId: z.string().optional(),
 })
 
 export const PhaseSchema = z.enum(['setup', 'board', 'clue', 'winner'])

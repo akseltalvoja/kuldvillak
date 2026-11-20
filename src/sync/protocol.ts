@@ -18,6 +18,7 @@ const PublicClueSchema = z.object({
   question: z.string(),
   image: z.string().optional(),
   lockedOut: z.array(z.string()),
+  correctTeamId: z.string().optional(),
   /** Present only once the host has revealed it. The TV must never receive it earlier. */
   answer: z.string().optional(),
 })

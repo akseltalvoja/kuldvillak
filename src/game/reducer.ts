@@ -88,13 +88,18 @@ export function reduce(state: GameState, action: Action): GameState {
     }
 
     case 'answerCorrect': {
-      if (state.phase !== 'clue' || !active) return state
+      if (state.phase !== 'clue' || !active || active.correctTeamId) return state
       if (!state.teams.some((t) => t.id === action.teamId) || active.lockedOut.includes(action.teamId)) return state
-      return closeActive(state, addScore(state.teams, action.teamId, active.value))
+      // Like a wrong answer, this keeps the clue open so the host can review it and press "Valmis".
+      // The answer becomes public so the TV shows it; once someone is right, no further answers count.
+      return undoable(state, {
+        teams: addScore(state.teams, action.teamId, active.value),
+        active: { ...active, correctTeamId: action.teamId, answerPublic: true },
+      })
     }
 
     case 'answerWrong': {
-      if (state.phase !== 'clue' || !active) return state
+      if (state.phase !== 'clue' || !active || active.correctTeamId) return state
       if (!state.teams.some((t) => t.id === action.teamId) || active.lockedOut.includes(action.teamId)) return state
       return undoable(state, {
         teams: addScore(state.teams, action.teamId, -active.value),
