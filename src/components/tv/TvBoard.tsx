@@ -1,6 +1,6 @@
-import type { PublicView } from '../../sync/protocol'
+import type { PublicView, TileRef } from '../../sync/protocol'
 
-export function TvBoard({ categories }: { categories: PublicView['categories'] }) {
+export function TvBoard({ categories, highlight }: { categories: PublicView['categories']; highlight: TileRef | null }) {
   return (
     <div className="fade-in grid h-full grid-cols-5 gap-[0.8vw]">
       {categories.map((category, c) => (
@@ -11,7 +11,7 @@ export function TvBoard({ categories }: { categories: PublicView['categories'] }
           {category.values.map((value, i) => (
             <div
               key={i}
-              className={`tile tile-value text-tv-value flex min-h-0 flex-1 items-center justify-center font-bold transition-opacity duration-300 ${category.used[i] ? 'opacity-10' : ''}`}
+              className={`tile tile-value text-tv-value flex min-h-0 flex-1 items-center justify-center font-bold transition-opacity duration-300 ${category.used[i] ? 'opacity-10' : ''} ${highlight?.categoryIndex === c && highlight.clueIndex === i ? 'tile-selected' : ''}`}
             >
               {category.used[i] ? '' : value}
             </div>

@@ -25,7 +25,7 @@ export function HostGame() {
   const content = useGameContent(game.phase === 'setup' ? null : game.gameId)
   const readyContent = content.status === 'ready' ? content.game : null
   const view = useMemo(() => buildPublicView(game, readyContent), [game, readyContent])
-  const { tvConnected, sendSound } = useHostSync(view)
+  const { tvConnected, sendSound, sendHighlight } = useHostSync(view)
 
   // The TV plays sounds only on real score changes, so undo and reloads stay silent.
   const dispatch = useCallback(
@@ -55,12 +55,13 @@ export function HostGame() {
       />
     )
   }
-  return <RunningGame content={content} game={game} dispatch={dispatch} tvConnected={tvConnected} />
+  return <RunningGame content={content} game={game} dispatch={dispatch} tvConnected={tvConnected} onHighlight={(categoryIndex, clueIndex) => sendHighlight({ categoryIndex, clueIndex })} />
 }
 
-type RunningProps = { content: ContentState; game: GameState; dispatch: (action: Action) => void; tvConnected: boolean }
+type HighlightHandler = (categoryIndex: number, clueIndex: number) => void
+type RunningProps = { content: ContentState; game: GameState; dispatch: (action: Action) => void; tvConnected: boolean; onHighlight: HighlightHandler }
 
-function RunningGame({ content, game, dispatch, tvConnected }: RunningProps) {
+function RunningGame({ content, game, dispatch, tvConnected, onHighlight }: RunningProps) {
   if (content.status === 'loading' || content.status === 'idle') return <main className="p-8 text-2xl">{et.content.loading}</main>
   if (content.status === 'error') {
     return (
@@ -71,10 +72,10 @@ function RunningGame({ content, game, dispatch, tvConnected }: RunningProps) {
       </ContentError>
     )
   }
-  return <RunningBoard content={content.game} game={game} dispatch={dispatch} tvConnected={tvConnected} />
+  return <RunningBoard content={content.game} game={game} dispatch={dispatch} tvConnected={tvConnected} onHighlight={onHighlight} />
 }
 
-function RunningBoard({ content, game, dispatch, tvConnected }: { content: Game; game: GameState; dispatch: (action: Action) => void; tvConnected: boolean }) {
+function RunningBoard({ content, game, dispatch, tvConnected, onHighlight }: { content: Game; game: GameState; dispatch: (action: Action) => void; tvConnected: boolean; onHighlight: HighlightHandler }) {
   const { active } = game
   const [dismissedChange, setDismissedChange] = useState(false)
   const contentChanged = !dismissedChange && game.contentHash !== contentHash(content)
@@ -94,7 +95,7 @@ function RunningBoard({ content, game, dispatch, tvConnected }: { content: Game;
 
       <div className="min-h-0 flex-1">
         {game.phase === 'board' && (
-          <Board game={content} state={game} onSelect={(categoryIndex, clueIndex) => dispatch({ type: 'selectClue', categoryIndex, clueIndex })} />
+          <Board game={content} state={game} onHighlight={onHighlight} onSelect={(categoryIndex, clueIndex) => dispatch({ type: 'selectClue', categoryIndex, clueIndex })} />
         )}
         {game.phase === 'clue' && active && clue && (
           <ClueView category={content.categories[active.categoryIndex]} clue={clue} active={active} teams={game.teams} dispatch={dispatch} />

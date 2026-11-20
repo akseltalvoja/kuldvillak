@@ -82,3 +82,11 @@ describe('protocol', () => {
     expect(HostMessageSchema.safeParse({ type: 'other' }).success).toBe(false)
   })
 })
+
+describe('highlight message', () => {
+  test('accepts a tile reference and rejects malformed ones', () => {
+    expect(HostMessageSchema.safeParse({ type: 'highlight', categoryIndex: 2, clueIndex: 4 }).success).toBe(true)
+    expect(HostMessageSchema.safeParse({ type: 'highlight', categoryIndex: -1, clueIndex: 0 }).success).toBe(false)
+    expect(HostMessageSchema.safeParse({ type: 'highlight', categoryIndex: 1 }).success).toBe(false)
+  })
+})

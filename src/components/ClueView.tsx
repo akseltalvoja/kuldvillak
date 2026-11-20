@@ -1,8 +1,10 @@
+import { motion, useReducedMotion } from 'framer-motion'
 import type { Category, Clue } from '../content/schema'
 import { allTeamsLockedOut } from '../game/selectors'
 import type { Action, ActiveClue, Team } from '../game/types'
 import { et } from '../strings/et'
 import { ClueImage } from './ClueImage'
+import { tileOrigin } from './tv/tileOrigin'
 
 type Props = {
   category: Category
@@ -15,9 +17,17 @@ type Props = {
 /** Host-only clue screen. Shows the answer privately; the TV decides what is public from `active.answerPublic`. */
 export function ClueView({ category, clue, active, teams, dispatch }: Props) {
   const everyoneOut = allTeamsLockedOut({ teams, active })
+  const reduce = useReducedMotion()
 
   return (
-    <div className="fade-in flex h-full min-h-0 flex-col gap-4">
+    <motion.div
+      // Opens out of the tile that was just highlighted, like the TV does.
+      initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.3 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.35, ease: 'easeOut' }}
+      style={{ transformOrigin: tileOrigin(active.categoryIndex, active.clueIndex) }}
+      className="flex h-full min-h-0 flex-col gap-4"
+    >
       <div className="font-display text-gold text-lg font-bold tracking-wide uppercase">
         {category.name} · {active.value}
       </div>
@@ -93,6 +103,6 @@ export function ClueView({ category, clue, active, teams, dispatch }: Props) {
           {et.clue.cancel}
         </button>
       </div>
-    </div>
+    </motion.div>
   )
 }

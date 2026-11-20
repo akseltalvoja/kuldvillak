@@ -114,6 +114,11 @@ body {
     @apply text-gold;
     text-shadow: 0.05em 0.05em 0 rgb(0 0 0 / 0.55);
   }
+  /* Chosen tile on the host board: a gold glow and slight lift, before the clue opens. */
+  .tile-selected {
+    z-index: 1;
+    animation: tile-select 650ms ease-out both;
+  }
   /* Content panels (question, scoreboard cards): same family as the tiles. */
   .panel {
     @apply rounded-xl bg-black/30 ring-1 ring-white/10;
@@ -147,6 +152,22 @@ body {
 
   .fade-in {
     animation: fade-in 220ms ease-out both;
+  }
+}
+
+@keyframes tile-select {
+  0% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  35%,
+  100% {
+    transform: scale(1.06);
+    filter: brightness(1.35);
+    box-shadow:
+      inset 0 0 0 0.05em var(--color-gold),
+      0 0 0.5em 0.12em color-mix(in srgb, var(--color-gold) 70%, transparent),
+      0 0.15em 0.4em rgb(0 0 0 / 0.5);
   }
 }
 
@@ -196,6 +217,12 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .fade-in {
     animation: none;
+  }
+  /* No movement, but the tile still brightens so the choice stays visible. */
+  .tile-selected {
+    animation: none;
+    filter: brightness(1.35);
+    box-shadow: inset 0 0 0 0.05em var(--color-gold);
   }
   .theme-fade,
   .theme-fade * {

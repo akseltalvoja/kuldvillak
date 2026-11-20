@@ -1,4 +1,6 @@
+import { useEffect, useRef, useState } from 'react'
 import type { Game } from '../content/schema'
+import { HIGHLIGHT_MS } from '../sync/protocol'
 import { isClueUsed } from '../game/selectors'
 import type { GameState } from '../game/types'
 
@@ -6,9 +8,25 @@ type Props = {
   game: Game
   state: Pick<GameState, 'usedClues'>
   onSelect: (categoryIndex: number, clueIndex: number) => void
+  /** Fired when a tile is chosen, HIGHLIGHT_MS before onSelect, so the TV can highlight it too. */
+  onHighlight?: (categoryIndex: number, clueIndex: number) => void
 }
 
-export function Board({ game, state, onSelect }: Props) {
+type Chosen = { c: number; i: number }
+
+export function Board({ game, state, onSelect, onHighlight }: Props) {
+  const [pending, setPending] = useState<Chosen | null>(null)
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(timer.current), [])
+
+  // The game state only changes after the highlight, so host, TV and the saved game stay in step.
+  function select(c: number, i: number) {
+    if (pending) return
+    setPending({ c, i })
+    onHighlight?.(c, i)
+    timer.current = setTimeout(() => onSelect(c, i), HIGHLIGHT_MS)
+  }
+
   return (
     <div className="grid h-full grid-cols-5 gap-2">
       {game.categories.map((category, c) => (
@@ -18,13 +36,15 @@ export function Board({ game, state, onSelect }: Props) {
           </div>
           {category.clues.map((clue, i) => {
             const used = isClueUsed(state, c, i)
+            const chosen = pending?.c === c && pending.i === i
             return (
               <button
                 key={i}
                 type="button"
                 disabled={used}
-                onClick={() => onSelect(c, i)}
-                className="tile tile-value flex-1 text-4xl font-bold transition duration-150 ease-out enabled:cursor-pointer enabled:hover:brightness-125 enabled:active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-gold disabled:opacity-15"
+                aria-busy={chosen || undefined}
+                onClick={() => select(c, i)}
+                className={`tile tile-value ${chosen ? 'tile-selected' : ''} ${pending && !chosen ? 'pointer-events-none' : ''} flex-1 text-4xl font-bold transition duration-150 ease-out enabled:cursor-pointer enabled:hover:brightness-125 enabled:active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-gold disabled:opacity-15`}
               >
                 {used ? '' : clue.value}
               </button>

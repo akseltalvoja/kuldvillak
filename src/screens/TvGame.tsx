@@ -8,6 +8,7 @@ import { TvControls } from '../components/tv/TvControls'
 import { TvScoreboard } from '../components/tv/TvScoreboard'
 import { TvWinner } from '../components/tv/TvWinner'
 import { et } from '../strings/et'
+import { HIGHLIGHT_MS, type TileRef } from '../sync/protocol'
 import { useTvSync } from '../sync/useTvSync'
 
 /** Read-only audience display. It never dispatches game actions. */
@@ -22,7 +23,15 @@ export function TvGame() {
     },
     [player],
   )
-  const view = useTvSync(onSound)
+  const [highlight, setHighlight] = useState<TileRef | null>(null)
+  const view = useTvSync(onSound, setHighlight)
+
+  // The board unmounts when the clue opens; this timeout only covers a highlight that never led to one.
+  useEffect(() => {
+    if (!highlight) return
+    const timer = setTimeout(() => setHighlight(null), HIGHLIGHT_MS * 2)
+    return () => clearTimeout(timer)
+  }, [highlight])
 
   useEffect(() => {
     mutedRef.current = view?.muted ?? false
@@ -48,7 +57,7 @@ export function TvGame() {
       ) : (
         <main className="px-safe-x py-safe-y flex h-full flex-col gap-[2vh]">
           <div className="min-h-0 flex-1">
-            {view.phase === 'board' && <TvBoard categories={view.categories} />}
+            {view.phase === 'board' && <TvBoard categories={view.categories} highlight={highlight} />}
             {view.phase === 'clue' && view.active && <TvClue clue={view.active} />}
             {view.phase === 'winner' && <TvWinner teams={view.teams} />}
           </div>
