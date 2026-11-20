@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { CATEGORY_COUNT, CLUE_VALUES } from '../content/schema'
 
 /** Bump whenever the shape of GameState changes. Older saves are then discarded, never loaded. */
-export const STATE_VERSION = 1
+export const STATE_VERSION = 2
 
 export const MIN_TEAMS = 2
 export const MAX_TEAMS = 6
@@ -41,6 +41,8 @@ const UndoableSchema = z.object({
 export const GameStateSchema = UndoableSchema.extend({
   version: z.literal(STATE_VERSION),
   gameId: z.string(),
+  /** Fingerprint of the content the game was started with, to warn if the file changed since. */
+  contentHash: z.string(),
   history: z.array(UndoableSchema),
   muted: z.boolean(),
 })
@@ -54,8 +56,8 @@ export type GameState = z.infer<typeof GameStateSchema>
 export type TeamInput = { name: string; color: string }
 
 export type Action =
-  | { type: 'startGame'; gameId: string; teams: TeamInput[] }
-  | { type: 'selectClue'; categoryIndex: number; clueIndex: number; value: number }
+  | { type: 'startGame'; gameId: string; contentHash: string; teams: TeamInput[] }
+  | { type: 'selectClue'; categoryIndex: number; clueIndex: number }
   | { type: 'revealAnswer' }
   | { type: 'answerCorrect'; teamId: string }
   | { type: 'answerWrong'; teamId: string }

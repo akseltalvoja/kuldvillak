@@ -1,5 +1,8 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { TvStatus } from '../components/TvStatus'
 import { ContentError } from '../components/ContentError'
+import { contentHash } from '../content/fingerprint'
+import { loadGameList, type GameListEntry } from '../content/gameList'
 import { loadGame } from '../content/loader'
 import { TEAM_COLORS, validateTeams, type TeamProblem } from '../game/teams'
 import { MAX_TEAMS, MIN_TEAMS, type TeamInput } from '../game/types'
@@ -9,7 +12,8 @@ type Row = { key: number; name: string; color: string }
 
 type Props = {
   notice?: string
-  onStart: (gameId: string, teams: TeamInput[]) => void
+  tvConnected: boolean
+  onStart: (gameId: string, hash: string, teams: TeamInput[]) => void
 }
 
 function describeProblem(problem: TeamProblem): string {
@@ -38,16 +42,34 @@ function freeColor(rows: Row[], after?: string): string {
   return TEAM_COLORS[start % TEAM_COLORS.length]
 }
 
-export function SetupScreen({ notice, onStart }: Props) {
+export function SetupScreen({ notice, tvConnected, onStart }: Props) {
   const nextKey = useRef(3)
   const [rows, setRows] = useState<Row[]>([
     { key: 1, name: et.setup.defaultName(1), color: TEAM_COLORS[0] },
     { key: 2, name: et.setup.defaultName(2), color: TEAM_COLORS[1] },
   ])
-  const [gameId, setGameId] = useState('christmas-2026')
+  const [games, setGames] = useState<GameListEntry[]>([])
+  const [gameListError, setGameListError] = useState<string | null>(null)
+  const [gameId, setGameId] = useState('')
   const [problems, setProblems] = useState<TeamProblem[]>([])
   const [contentErrors, setContentErrors] = useState<string[] | null>(null)
   const [checking, setChecking] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    void loadGameList().then((result) => {
+      if (cancelled) return
+      if (result.ok) {
+        setGames(result.games)
+        setGameId((current) => current || result.games[0].id)
+      } else {
+        setGameListError(result.error)
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   function update(key: number, patch: Partial<Row>) {
     setRows((r) => r.map((row) => (row.key === key ? { ...row, ...patch } : row)))
@@ -63,13 +85,13 @@ export function SetupScreen({ notice, onStart }: Props) {
     if (found.length > 0) return
 
     setChecking(true)
-    const result = await loadGame(gameId.trim())
+    const result = await loadGame(gameId)
     setChecking(false)
     if (!result.ok) {
       setContentErrors(result.errors)
       return
     }
-    onStart(gameId.trim(), rows.map(({ name, color }) => ({ name, color })))
+    onStart(gameId, contentHash(result.game), rows.map(({ name, color }) => ({ name, color })))
   }
 
   if (contentErrors) {
@@ -87,6 +109,7 @@ export function SetupScreen({ notice, onStart }: Props) {
       <h1 className="text-gold text-5xl font-bold">
         {et.title}: {et.setup.title}
       </h1>
+      <TvStatus connected={tvConnected} />
 
       {notice && <p className="rounded bg-amber-400/20 px-4 py-2 text-amber-200">{notice}</p>}
 
@@ -94,13 +117,20 @@ export function SetupScreen({ notice, onStart }: Props) {
         <label htmlFor="game-id" className="font-semibold">
           {et.setup.gameFile}
         </label>
-        <input
+        <select
           id="game-id"
           value={gameId}
           onChange={(e) => setGameId(e.target.value)}
+          disabled={games.length === 0}
           className="rounded bg-black/40 px-3 py-2 text-lg"
-        />
-        <span className="text-sm text-white/60">{et.setup.gameFileHint}</span>
+        >
+          {games.map((g) => (
+            <option key={g.id} value={g.id} className="text-black">
+              {g.title}
+            </option>
+          ))}
+        </select>
+        {gameListError && <span className="text-red-300">{gameListError}</span>}
       </section>
 
       <section className="flex flex-col gap-2">
@@ -151,7 +181,7 @@ export function SetupScreen({ notice, onStart }: Props) {
 
       <button
         type="button"
-        disabled={checking}
+        disabled={checking || !gameId}
         onClick={() => void start()}
         className="bg-xmas-red cursor-pointer rounded-lg px-6 py-4 text-2xl font-bold hover:brightness-125 disabled:opacity-50"
       >

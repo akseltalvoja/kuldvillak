@@ -17,14 +17,14 @@ export function ClueView({ category, clue, active, teams, dispatch }: Props) {
   const everyoneOut = allTeamsLockedOut({ teams, active })
 
   return (
-    <div className="flex h-full flex-col gap-4">
+    <div className="flex h-full min-h-0 flex-col gap-4">
       <div className="text-gold text-sm font-bold uppercase">
         {category.name} · {active.value}
       </div>
 
-      <div className="bg-board flex flex-1 flex-col items-center justify-center gap-4 rounded-lg p-6 text-center">
+      <div className="bg-board flex min-h-0 flex-1 flex-col items-center justify-center gap-4 overflow-auto rounded-lg p-6 text-center">
         <p className="text-3xl leading-snug font-semibold">{clue.question}</p>
-        {clue.image && <ClueImage key={clue.image} path={clue.image} />}
+        {clue.image && <ClueImage key={clue.image} path={clue.image} className="max-h-[24vh]" />}
       </div>
 
       <div className="rounded-lg border border-dashed border-amber-300/60 bg-black/30 p-4">

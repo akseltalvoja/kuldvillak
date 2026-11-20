@@ -8,6 +8,16 @@
   --color-gold: #f5c542;
   --color-xmas-red: #c8102e;
   --color-xmas-green: #1b7a43;
+  /* TV type scale: readable from a couch at any window size. */
+  --text-tv-label: clamp(0.9rem, 1.5vw, 2rem);
+  --text-tv-category: clamp(0.9rem, 1.6vw, 2.2rem);
+  --text-tv-value: clamp(1.5rem, 4vw, 5rem);
+  --text-tv-score: clamp(1.2rem, 2.6vw, 3.5rem);
+  --text-tv-clue: clamp(1.75rem, 4.2vw, 6rem);
+  --text-tv-title: clamp(2.5rem, 7vw, 9rem);
+  /* TV overscan safe margins. */
+  --spacing-safe-x: 4vw;
+  --spacing-safe-y: 4vh;
 }
 
 html,

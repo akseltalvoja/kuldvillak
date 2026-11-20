@@ -7,12 +7,13 @@ function midGame(): GameState {
   let s = reduce(createInitialState(), {
     type: 'startGame',
     gameId: 'g',
+    contentHash: 'h',
     teams: [
       { name: 'A', color: 'red' },
       { name: 'B', color: 'blue' },
     ],
   })
-  s = reduce(s, { type: 'selectClue', categoryIndex: 1, clueIndex: 1, value: 200 })
+  s = reduce(s, { type: 'selectClue', categoryIndex: 1, clueIndex: 1 })
   return reduce(s, { type: 'answerWrong', teamId: 't1' })
 }
 

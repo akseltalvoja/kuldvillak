@@ -40,7 +40,7 @@ export const et = {
   setup: {
     title: 'Uus mäng',
     gameFile: 'Mängu fail',
-    gameFileHint: 'Faili nimi kaustas public/games, ilma .json laiendita',
+    gameListInvalid: 'Mängude nimekirja (public/games/index.json) ei õnnestunud lugeda.',
     teams: 'Võistkonnad',
     teamName: (n: number) => `Võistkond ${n}`,
     defaultName: (n: number) => `Tiim ${n}`,
@@ -69,6 +69,11 @@ export const et = {
     confirmFinish: 'Lõpetada mäng ja näidata võitjat?',
     confirmFinishEarly: (left: number) => `Kasutamata vihjeid on veel ${left}. Lõpetada mäng ikkagi?`,
     allUsed: 'Kõik vihjed on läbi!',
+    tvConnected: '● Teler ühendatud',
+    tvDisconnected: '○ Telerit pole ühendatud',
+    contentChanged: 'Mängu faili on pärast mängu algust muudetud. Kasutatud ruudud ei pruugi enam õigete vihjete juures olla.',
+    confirmCancelClue: 'Sellel vihjel on punkte juba muudetud. Tagasi tahvlile ilma vihjet lõpetamata? (Punktid jäävad, kasuta vajadusel "Võta tagasi".)',
+    continueAnyway: 'Jätka ikkagi',
     loadFailed: 'Mängu sisu ei õnnestunud laadida.',
   },
   clue: {
@@ -90,6 +95,11 @@ export const et = {
     title: 'Mäng läbi!',
     winner: 'Võitja',
     tie: 'Viik',
+  },
+  tv: {
+    waiting: 'Ootame mängu algust…',
+    connecting: 'Ühendan hostiga…',
+    winnerTitle: 'Mäng läbi!',
   },
   views: {
     host: 'Hosti vaade',

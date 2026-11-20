@@ -1,4 +1,5 @@
 import { HostGame } from './screens/HostGame'
+import { TvGame } from './screens/TvGame'
 import { et } from './strings/et'
 
 type View = 'launcher' | 'host' | 'tv'
@@ -12,7 +13,7 @@ export default function App() {
   const view = getView()
 
   if (view === 'host') return <HostGame />
-  if (view === 'tv') return <Placeholder text={et.views.tv} />
+  if (view === 'tv') return <TvGame />
 
   return (
     <main className="flex h-full flex-col items-center justify-center gap-8">
@@ -25,14 +26,6 @@ export default function App() {
           {et.launcher.openTv}
         </a>
       </div>
-    </main>
-  )
-}
-
-function Placeholder({ text }: { text: string }) {
-  return (
-    <main className="flex h-full items-center justify-center">
-      <h1 className="text-gold text-5xl font-bold">{text}</h1>
     </main>
   )
 }

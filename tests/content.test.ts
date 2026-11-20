@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import sampleGame from '../public/games/christmas-2026.json'
+import { contentHash } from '../src/content/fingerprint'
 import { parseGame } from '../src/content/validate'
 
 function validGame() {
@@ -100,5 +101,27 @@ describe('parseGame', () => {
       const result = parseGame(raw)
       expect(result.ok).toBe(false)
     }
+  })
+})
+
+describe('contentHash', () => {
+  const base = {
+    title: 'T',
+    categories: Array.from({ length: 5 }, (_, c) => ({
+      name: `K${c}`,
+      clues: [100, 200, 300, 400, 500].map((value) => ({ value, question: 'q', answer: 'a' })),
+    })),
+  }
+  const hashOf = (raw: unknown) => {
+    const r = parseGame(raw)
+    if (!r.ok) throw new Error('invalid fixture')
+    return contentHash(r.game)
+  }
+
+  test('is stable and changes when any text changes', () => {
+    expect(hashOf(base)).toBe(hashOf(structuredClone(base)))
+    const edited = structuredClone(base)
+    edited.categories[2].clues[3].answer = 'b'
+    expect(hashOf(edited)).not.toBe(hashOf(base))
   })
 })

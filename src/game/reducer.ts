@@ -8,6 +8,7 @@ export function createInitialState(): GameState {
     version: STATE_VERSION,
     phase: 'setup',
     gameId: '',
+    contentHash: '',
     teams: [],
     usedClues: [],
     active: null,
@@ -54,6 +55,7 @@ export function reduce(state: GameState, action: Action): GameState {
         ...state,
         phase: 'board',
         gameId: action.gameId,
+        contentHash: action.contentHash,
         teams: action.teams.map((t, i) => ({ id: `t${i + 1}`, name: t.name.trim(), color: t.color, score: 0 })),
         usedClues: [],
         active: null,
@@ -62,7 +64,7 @@ export function reduce(state: GameState, action: Action): GameState {
     }
 
     case 'selectClue': {
-      const { categoryIndex, clueIndex, value } = action
+      const { categoryIndex, clueIndex } = action
       const inRange =
         Number.isInteger(categoryIndex) &&
         Number.isInteger(clueIndex) &&
@@ -70,12 +72,13 @@ export function reduce(state: GameState, action: Action): GameState {
         categoryIndex < CATEGORY_COUNT &&
         clueIndex >= 0 &&
         clueIndex < CLUE_VALUES.length
-      if (state.phase !== 'board' || !inRange || !(value > 0) || isClueUsed(state, categoryIndex, clueIndex)) {
+      if (state.phase !== 'board' || !inRange || isClueUsed(state, categoryIndex, clueIndex)) {
         return state
       }
       return undoable(state, {
         phase: 'clue',
-        active: { categoryIndex, clueIndex, value, lockedOut: [], answerPublic: false },
+        // Values are fixed by the content schema (one per row), so never trust a caller-supplied one.
+        active: { categoryIndex, clueIndex, value: CLUE_VALUES[clueIndex], lockedOut: [], answerPublic: false },
       })
     }
 

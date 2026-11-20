@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { createInitialState, reduce } from '../src/game/reducer'
 import { allCluesUsed, allTeamsLockedOut, canUndo, isClueUsed, rankedTeams, winners } from '../src/game/selectors'
+import { resolveShortcut, type KeyInput } from '../src/game/shortcuts'
 import { validateTeams } from '../src/game/teams'
 import { HISTORY_LIMIT, type Action, type GameState } from '../src/game/types'
 
@@ -15,10 +16,10 @@ function run(state: GameState, ...actions: Action[]): GameState {
 }
 
 function started(): GameState {
-  return reduce(createInitialState(), { type: 'startGame', gameId: 'g', teams })
+  return reduce(createInitialState(), { type: 'startGame', gameId: 'g', contentHash: 'h', teams })
 }
 
-const open = (c = 0, i = 0, value = (i + 1) * 100): Action => ({ type: 'selectClue', categoryIndex: c, clueIndex: i, value })
+const open = (c = 0, i = 0): Action => ({ type: 'selectClue', categoryIndex: c, clueIndex: i })
 const scores = (s: GameState) => s.teams.map((t) => t.score)
 
 describe('startGame', () => {
@@ -26,6 +27,7 @@ describe('startGame', () => {
     const s = reduce(createInitialState(), {
       type: 'startGame',
       gameId: 'g',
+      contentHash: 'h',
       teams: [
         { name: '  A ', color: 'red' },
         { name: 'B', color: 'blue' },
@@ -40,7 +42,7 @@ describe('startGame', () => {
 
   test('rejects invalid teams without changing state', () => {
     const initial = createInitialState()
-    const bad = (t: { name: string; color: string }[]) => reduce(initial, { type: 'startGame', gameId: 'g', teams: t })
+    const bad = (t: { name: string; color: string }[]) => reduce(initial, { type: 'startGame', gameId: 'g', contentHash: 'h', teams: t })
     expect(bad([teams[0]])).toBe(initial)
     expect(bad([teams[0], { name: ' punased ', color: 'x' }])).toBe(initial)
     expect(bad([teams[0], { name: '', color: 'x' }])).toBe(initial)
@@ -49,7 +51,7 @@ describe('startGame', () => {
 
   test('cannot restart a running game', () => {
     const s = started()
-    expect(reduce(s, { type: 'startGame', gameId: 'g', teams })).toBe(s)
+    expect(reduce(s, { type: 'startGame', gameId: 'g', contentHash: 'h', teams })).toBe(s)
   })
 })
 
@@ -75,7 +77,6 @@ describe('clue flow', () => {
     expect(reduce(s, open(5, 0))).toBe(s)
     expect(reduce(s, open(0, 5))).toBe(s)
     expect(reduce(s, open(-1, 0))).toBe(s)
-    expect(reduce(s, open(0, 0, 0))).toBe(s)
     const inClue = run(s, open())
     expect(reduce(inClue, open(1, 1))).toBe(inClue)
     const used = run(s, open(), { type: 'closeClue' })
@@ -255,5 +256,48 @@ describe('newGame', () => {
   test('resets everything but keeps the mute setting', () => {
     const s = run(started(), open(), { type: 'toggleMute' }, { type: 'newGame' })
     expect(s).toEqual({ ...createInitialState(), muted: true })
+  })
+})
+
+describe('clue value', () => {
+  test('is derived from the row, not from the caller', () => {
+    const forged = { type: 'selectClue', categoryIndex: 0, clueIndex: 1, value: 99999 } as unknown as Action
+    expect(run(started(), forged).active?.value).toBe(200)
+  })
+
+  test('startGame stores the content hash', () => {
+    expect(started().contentHash).toBe('h')
+  })
+})
+
+describe('resolveShortcut', () => {
+  const key = (k: string, extra: Partial<KeyInput> = {}): KeyInput => ({ key: k, ctrlKey: false, metaKey: false, shiftKey: false, altKey: false, editableTarget: false, ...extra })
+
+  test('Space reveals only during an unrevealed clue', () => {
+    expect(resolveShortcut(started(), key(' '))).toBeNull()
+    const s = run(started(), open())
+    expect(resolveShortcut(s, key(' '))).toEqual({ kind: 'dispatch', action: { type: 'revealAnswer' } })
+    expect(resolveShortcut(run(s, { type: 'revealAnswer' }), key(' '))).toBeNull()
+  })
+
+  test('Escape asks for confirmation only after a score change', () => {
+    const s = run(started(), open())
+    expect(resolveShortcut(s, key('Escape'))).toEqual({ kind: 'cancelClue', needsConfirm: false })
+    const wrong = run(s, { type: 'answerWrong', teamId: 't1' })
+    expect(resolveShortcut(wrong, key('Escape'))).toEqual({ kind: 'cancelClue', needsConfirm: true })
+    expect(resolveShortcut(started(), key('Escape'))).toBeNull()
+  })
+
+  test('Ctrl/Cmd+Z undoes when possible; Shift+Z and plain z do not', () => {
+    const s = run(started(), open())
+    expect(resolveShortcut(s, key('z', { ctrlKey: true }))).toEqual({ kind: 'dispatch', action: { type: 'undo' } })
+    expect(resolveShortcut(s, key('z', { metaKey: true }))).toEqual({ kind: 'dispatch', action: { type: 'undo' } })
+    expect(resolveShortcut(s, key('Z', { ctrlKey: true, shiftKey: true }))).toBeNull()
+    expect(resolveShortcut(s, key('z'))).toBeNull()
+    expect(resolveShortcut(started(), key('z', { ctrlKey: true }))).toBeNull()
+  })
+
+  test('ignored while typing in a field', () => {
+    expect(resolveShortcut(run(started(), open()), key(' ', { editableTarget: true }))).toBeNull()
   })
 })

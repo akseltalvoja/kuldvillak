@@ -142,7 +142,8 @@
         {
           "value": 400,
           "question": "Mitu kiirt on tavalisel lumehelbel?",
-          "answer": "Kuus"
+          "answer": "Kuus",
+          "image": "images/lumehelves.svg"
         },
         {
           "value": 500,

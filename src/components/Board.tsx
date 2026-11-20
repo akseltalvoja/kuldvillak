@@ -5,7 +5,7 @@ import type { GameState } from '../game/types'
 type Props = {
   game: Game
   state: Pick<GameState, 'usedClues'>
-  onSelect: (categoryIndex: number, clueIndex: number, value: number) => void
+  onSelect: (categoryIndex: number, clueIndex: number) => void
 }
 
 export function Board({ game, state, onSelect }: Props) {
@@ -23,7 +23,7 @@ export function Board({ game, state, onSelect }: Props) {
                 key={i}
                 type="button"
                 disabled={used}
-                onClick={() => onSelect(c, i, clue.value)}
+                onClick={() => onSelect(c, i)}
                 className="bg-board text-gold flex-1 rounded text-3xl font-bold transition enabled:cursor-pointer enabled:hover:brightness-125 disabled:opacity-15"
               >
                 {used ? '' : clue.value}

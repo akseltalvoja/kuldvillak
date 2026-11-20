@@ -1,0 +1,24 @@
+import type { PublicClue } from '../../sync/protocol'
+import { et } from '../../strings/et'
+import { ClueImage } from '../ClueImage'
+
+/** Renders only what the public view carries; the answer exists here only after the host revealed it. */
+export function TvClue({ clue }: { clue: PublicClue }) {
+  return (
+    <div className="flex h-full flex-col gap-[1.5vh]">
+      <div className="text-gold text-tv-category font-bold uppercase">
+        {clue.categoryName} · {clue.value}
+      </div>
+      <div className="bg-board flex min-h-0 flex-1 flex-col items-center justify-center gap-[2vh] rounded-lg p-[2vw] text-center">
+        <p className="text-tv-clue leading-snug font-semibold">{clue.question}</p>
+        {clue.image && <ClueImage key={clue.image} path={clue.image} className="max-h-[35vh]" />}
+      </div>
+      {clue.answer !== undefined && (
+        <div className="bg-xmas-green rounded-lg p-[1.5vw] text-center">
+          <div className="text-tv-label font-bold text-white/80 uppercase">{et.clue.answer}</div>
+          <p className="text-tv-clue leading-snug font-bold">{clue.answer}</p>
+        </div>
+      )}
+    </div>
+  )
+}
