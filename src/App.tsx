@@ -1,4 +1,5 @@
-import { Lights } from './components/Lights'
+import { ThemeDecor } from './components/ThemeDecor'
+import { ThemeSwitch } from './components/ThemeSwitch'
 import { HostGame } from './screens/HostGame'
 import { TvGame } from './screens/TvGame'
 import { et } from './strings/et'
@@ -16,7 +17,7 @@ export default function App() {
   if (view === 'host') {
     return (
       <>
-        <Lights compact />
+        <ThemeDecor compact />
         <HostGame />
       </>
     )
@@ -24,17 +25,19 @@ export default function App() {
   if (view === 'tv') return <TvGame />
 
   return (
-    <main className="flex h-full flex-col items-center justify-center gap-8">
-      <h1 className="text-gold text-7xl font-bold">{et.title}</h1>
+    <main className="fade-in flex h-full flex-col items-center justify-center gap-8">
+      <ThemeDecor compact />
+      <h1 className="font-display text-gold text-8xl font-bold tracking-wide uppercase">{et.title}</h1>
       <div className="flex gap-4">
-        <a className="bg-xmas-red rounded px-6 py-3 font-semibold" href="?view=host" target="kv-host">
+        <a className="btn btn-gold px-6 py-3 text-lg" href="?view=host" target="kv-host">
           {et.launcher.openHost}
         </a>
-        <a className="bg-xmas-green rounded px-6 py-3 font-semibold" href="?view=tv" target="kv-tv">
+        <a className="btn px-6 py-3 text-lg" href="?view=tv" target="kv-tv">
           {et.launcher.openTv}
         </a>
       </div>
-      <section className="max-w-xl space-y-2 rounded bg-black/30 p-4 text-white/80">
+      <ThemeSwitch />
+      <section className="panel max-w-xl space-y-2 p-5 text-white/80">
         <h2 className="font-semibold text-white">{et.launcher.hintTitle}</h2>
         <ul className="list-disc space-y-1 pl-5">
           <li>{et.launcher.hintSameBrowser}</li>

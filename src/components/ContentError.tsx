@@ -4,8 +4,8 @@ import { et } from '../strings/et'
 export function ContentError({ errors, children }: { errors: string[]; children?: ReactNode }) {
   return (
     <main className="flex h-full flex-col items-center justify-center gap-6 p-8">
-      <h1 className="text-xmas-red text-4xl font-bold">{et.content.errorTitle}</h1>
-      <ul className="max-w-3xl list-disc space-y-2 rounded bg-black/40 p-6 pl-10 text-lg">
+      <h1 className="font-display text-bad text-5xl font-bold uppercase">{et.content.errorTitle}</h1>
+      <ul className="max-w-3xl list-disc space-y-2 panel p-6 pl-10 text-lg">
         {errors.map((message, i) => (
           <li key={i}>{message}</li>
         ))}

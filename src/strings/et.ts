@@ -107,6 +107,11 @@ export const et = {
     fullscreenHint: 'Täisekraan: vajuta F11',
     winnerTitle: 'Mäng läbi!',
   },
+  theme: {
+    label: 'Teema',
+    classic: 'Klassikaline',
+    christmas: 'Jõulud',
+  },
   views: {
     host: 'Hosti vaade',
     tv: 'Teleri vaade',

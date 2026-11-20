@@ -65,7 +65,7 @@ function RunningGame({ content, game, dispatch, tvConnected }: RunningProps) {
   if (content.status === 'error') {
     return (
       <ContentError errors={[et.host.loadFailed, ...content.errors]}>
-        <button type="button" onClick={() => dispatch({ type: 'newGame' })} className="cursor-pointer rounded bg-white/15 px-4 py-2 font-semibold hover:bg-white/25">
+        <button type="button" onClick={() => dispatch({ type: 'newGame' })} className="btn">
           {et.host.newGame}
         </button>
       </ContentError>
@@ -84,9 +84,9 @@ function RunningBoard({ content, game, dispatch, tvConnected }: { content: Game;
     <main className="flex h-full flex-col gap-4 p-4">
       <HostBar title={content.title} game={game} dispatch={dispatch} tvConnected={tvConnected} />
       {contentChanged && (
-        <div role="alert" className="flex items-center gap-3 rounded bg-amber-400/20 px-4 py-2 text-amber-200">
+        <div role="alert" className="notice flex items-center gap-3">
           <span className="flex-1">{et.host.contentChanged}</span>
-          <button type="button" onClick={() => setDismissedChange(true)} className="cursor-pointer rounded bg-white/15 px-3 py-1 font-semibold hover:bg-white/25">
+          <button type="button" onClick={() => setDismissedChange(true)} className="btn px-3 py-1">
             {et.host.continueAnyway}
           </button>
         </div>

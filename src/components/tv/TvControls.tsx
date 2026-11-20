@@ -19,7 +19,7 @@ export function TvControls({ soundOn, onEnableSound }: { soundOn: boolean; onEna
   return (
     <div className="text-tv-label fixed bottom-[0.6vh] left-[1vw] z-40 flex items-center gap-[1vw]">
       {!soundOn && (
-        <button type="button" onClick={onEnableSound} className="bg-gold cursor-pointer rounded px-[1vw] py-[0.4vh] font-bold text-black hover:brightness-110">
+        <button type="button" onClick={onEnableSound} className="btn btn-gold px-[1vw] py-[0.4vh]">
           {et.tv.enableSound}
         </button>
       )}

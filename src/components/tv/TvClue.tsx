@@ -16,18 +16,23 @@ export function TvClue({ clue }: { clue: PublicClue }) {
       style={{ transformOrigin: tileOrigin(clue.categoryIndex, clue.clueIndex) }}
       className="flex h-full flex-col gap-[1.5vh]"
     >
-      <div className="text-gold text-tv-category font-bold uppercase">
+      <div className="font-display text-gold text-tv-category font-bold tracking-wide uppercase">
         {clue.categoryName} · {clue.value}
       </div>
-      <div className="bg-board flex min-h-0 flex-1 flex-col items-center justify-center gap-[2vh] rounded-lg p-[2vw] text-center">
+      <div className="panel-board flex min-h-0 flex-1 flex-col items-center justify-center gap-[2vh] p-[2vw] text-center">
         <p className="text-tv-clue leading-snug font-semibold">{clue.question}</p>
         {clue.image && <ClueImage key={clue.image} path={clue.image} className="max-h-[35vh]" />}
       </div>
       {clue.answer !== undefined && (
-        <div className="bg-xmas-green rounded-lg p-[1.5vw] text-center">
-          <div className="text-tv-label font-bold text-white/80 uppercase">{et.clue.answer}</div>
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, ease: 'easeOut' }}
+          className="bg-answer rounded-xl p-[1.5vw] text-center shadow-[0_0_0_0.15vw_var(--color-gold)]"
+        >
+          <div className="font-display text-gold text-tv-label font-bold tracking-widest uppercase">{et.clue.answer}</div>
           <p className="text-tv-clue leading-snug font-bold">{clue.answer}</p>
-        </div>
+        </motion.div>
       )}
     </motion.div>
   )

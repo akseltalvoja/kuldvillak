@@ -1,8 +1,7 @@
 import { MotionConfig } from 'framer-motion'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createSoundPlayer, type SoundKind } from '../audio/sounds'
-import { Lights } from '../components/Lights'
-import { Snow } from '../components/Snow'
+import { ThemeDecor } from '../components/ThemeDecor'
 import { TvBoard } from '../components/tv/TvBoard'
 import { TvClue } from '../components/tv/TvClue'
 import { TvControls } from '../components/tv/TvControls'
@@ -39,12 +38,11 @@ export function TvGame() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <Lights />
-      <Snow />
+      <ThemeDecor snow />
       <TvControls soundOn={soundOn} onEnableSound={() => void enableSound()} />
       {waiting ? (
         <main className="flex h-full flex-col items-center justify-center gap-[3vh]">
-          <h1 className="text-gold text-tv-title font-bold">{et.title}</h1>
+          <h1 className="font-display text-gold text-tv-title font-bold tracking-wide uppercase">{et.title}</h1>
           <p className="text-tv-clue text-white/70">{view ? et.tv.waiting : et.tv.connecting}</p>
         </main>
       ) : (

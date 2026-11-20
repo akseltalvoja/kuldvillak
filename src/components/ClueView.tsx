@@ -17,17 +17,17 @@ export function ClueView({ category, clue, active, teams, dispatch }: Props) {
   const everyoneOut = allTeamsLockedOut({ teams, active })
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-4">
-      <div className="text-gold text-sm font-bold uppercase">
+    <div className="fade-in flex h-full min-h-0 flex-col gap-4">
+      <div className="font-display text-gold text-lg font-bold tracking-wide uppercase">
         {category.name} · {active.value}
       </div>
 
-      <div className="bg-board flex min-h-0 flex-1 flex-col items-center justify-center gap-4 overflow-auto rounded-lg p-6 text-center">
-        <p className="text-3xl leading-snug font-semibold">{clue.question}</p>
+      <div className="panel-board flex min-h-0 flex-1 flex-col items-center justify-center gap-4 overflow-auto p-6 text-center">
+        <p className="text-4xl leading-snug font-semibold">{clue.question}</p>
         {clue.image && <ClueImage key={clue.image} path={clue.image} className="max-h-[24vh]" />}
       </div>
 
-      <div className="rounded-lg border border-dashed border-amber-300/60 bg-black/30 p-4">
+      <div className="rounded-xl border border-dashed border-amber-300/60 bg-black/30 p-4">
         <div className="mb-1 flex items-center justify-between text-xs font-bold text-amber-300 uppercase">
           <span>
             {et.clue.answer} · {et.clue.hostOnly}
@@ -41,10 +41,10 @@ export function ClueView({ category, clue, active, teams, dispatch }: Props) {
         {teams.map((team) => {
           const locked = active.lockedOut.includes(team.id)
           return (
-            <div key={team.id} className="rounded-lg border-l-8 bg-black/30 p-3" style={{ borderLeftColor: team.color }}>
+            <div key={team.id} className="panel border-l-8 p-3" style={{ borderLeftColor: team.color }}>
               <div className="mb-2 flex items-baseline justify-between gap-2">
                 <span className="truncate font-semibold">{team.name}</span>
-                <span className={`font-bold tabular-nums ${team.score < 0 ? 'text-red-400' : 'text-gold'}`}>{team.score}</span>
+                <span className={`font-display text-xl font-bold tabular-nums ${team.score < 0 ? 'text-red-400' : 'text-gold'}`}>{team.score}</span>
               </div>
               {locked ? (
                 <div className="text-sm text-white/50">{et.clue.lockedOut}</div>
@@ -53,14 +53,14 @@ export function ClueView({ category, clue, active, teams, dispatch }: Props) {
                   <button
                     type="button"
                     onClick={() => dispatch({ type: 'answerCorrect', teamId: team.id })}
-                    className="bg-xmas-green flex-1 cursor-pointer rounded px-2 py-2 font-bold hover:brightness-125"
+                    className="btn btn-good flex-1 px-2 font-bold"
                   >
                     {et.clue.correct} +{active.value}
                   </button>
                   <button
                     type="button"
                     onClick={() => dispatch({ type: 'answerWrong', teamId: team.id })}
-                    className="bg-xmas-red flex-1 cursor-pointer rounded px-2 py-2 font-bold hover:brightness-125"
+                    className="btn btn-bad flex-1 px-2 font-bold"
                   >
                     {et.clue.wrong} −{active.value}
                   </button>
@@ -78,18 +78,18 @@ export function ClueView({ category, clue, active, teams, dispatch }: Props) {
           type="button"
           disabled={active.answerPublic}
           onClick={() => dispatch({ type: 'revealAnswer' })}
-          className="bg-gold cursor-pointer rounded px-4 py-2 font-bold text-black enabled:hover:brightness-110 disabled:cursor-default disabled:opacity-40"
+          className="btn btn-gold font-bold"
         >
           {et.clue.showAnswer}
         </button>
         <button
           type="button"
           onClick={() => dispatch({ type: 'closeClue' })}
-          className={`cursor-pointer rounded px-4 py-2 font-bold hover:brightness-125 ${everyoneOut ? 'bg-gold text-black' : 'bg-white/15'}`}
+          className={`btn font-bold ${everyoneOut ? 'btn-gold' : ''}`}
         >
           {active.answerPublic ? et.clue.done : et.clue.nobody}
         </button>
-        <button type="button" onClick={() => dispatch({ type: 'cancelClue' })} className="cursor-pointer rounded px-4 py-2 text-white/70 hover:text-white">
+        <button type="button" onClick={() => dispatch({ type: 'cancelClue' })} className="btn bg-transparent text-white/70 hover:bg-white/10 hover:text-white">
           {et.clue.cancel}
         </button>
       </div>

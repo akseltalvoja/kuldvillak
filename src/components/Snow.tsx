@@ -5,7 +5,7 @@ import { useCanvasAnimation } from './useCanvasAnimation'
 type Flake = { x: number; y: number; r: number; speed: number; phase: number }
 
 function setup(width: number, height: number) {
-  const count = Math.round(Math.min(160, Math.max(50, (width * height) / 14000)))
+  const count = Math.round(Math.min(90, Math.max(50, (width * height) / 14000)))
   const flakes: Flake[] = Array.from({ length: count }, () => ({
     x: Math.random() * width,
     y: Math.random() * height,
@@ -16,7 +16,7 @@ function setup(width: number, height: number) {
   let time = 0
   return (ctx: CanvasRenderingContext2D, dt: number) => {
     time += dt
-    ctx.fillStyle = 'rgba(255,255,255,0.75)'
+    ctx.fillStyle = 'rgba(255,255,255,0.5)'
     for (const f of flakes) {
       f.y += f.speed * dt
       if (f.y > height + 4) {

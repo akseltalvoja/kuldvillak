@@ -1,24 +1,75 @@
 @import 'tailwindcss';
-@import '@fontsource/inter';
+/* Latin + Latin-ext only (Estonian needs š, ž); fonts are bundled, so the app works offline. */
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-ext-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-ext-500.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/inter/latin-ext-600.css';
+@import '@fontsource/inter/latin-700.css';
+@import '@fontsource/inter/latin-ext-700.css';
+@import '@fontsource/oswald/latin-500.css';
+@import '@fontsource/oswald/latin-ext-500.css';
+@import '@fontsource/oswald/latin-600.css';
+@import '@fontsource/oswald/latin-ext-600.css';
+@import '@fontsource/oswald/latin-700.css';
+@import '@fontsource/oswald/latin-ext-700.css';
+@import '@fontsource/playfair-display/latin-600.css';
+@import '@fontsource/playfair-display/latin-ext-600.css';
+@import '@fontsource/playfair-display/latin-700.css';
+@import '@fontsource/playfair-display/latin-ext-700.css';
+@import '@fontsource/playfair-display/latin-800.css';
+@import '@fontsource/playfair-display/latin-ext-800.css';
 
+/*
+ * Theming: every themed colour/font is a token below. The default values are the
+ * Classic Game Show theme; [data-theme='christmas'] overrides the same tokens, so
+ * components never branch on the theme.
+ */
 @theme {
   --font-sans: 'Inter', system-ui, sans-serif;
-  --color-board: #0b1f5c;
-  --color-board-deep: #06123a;
-  --color-gold: #f5c542;
+  --font-display: 'Oswald', 'Arial Narrow', Impact, sans-serif;
+  /* page background, with a soft light at the top */
+  --color-board-deep: #050d2b;
+  --color-board-glow: #11308f;
+  /* board tiles and category headers */
+  --color-board: #1236a8;
+  --color-board-hi: #2a52d4;
+  --color-header: #0a2080;
+  --color-gold: #ffcc33;
+  --color-good: #1f9d57;
+  --color-bad: #d6383f;
+  --color-answer: #137a45;
+  /* fixed festive palette, only used by the Christmas decorations */
   --color-xmas-red: #c8102e;
   --color-xmas-green: #1b7a43;
   --color-xmas-blue: #4dabf7;
-  /* TV type scale: readable from a couch at any window size. */
-  --text-tv-label: clamp(0.9rem, 1.5vw, 2rem);
-  --text-tv-category: clamp(0.9rem, 1.6vw, 2.2rem);
-  --text-tv-value: clamp(1.5rem, 4vw, 5rem);
-  --text-tv-score: clamp(1.2rem, 2.6vw, 3.5rem);
-  --text-tv-clue: clamp(1.75rem, 4.2vw, 6rem);
-  --text-tv-title: clamp(2.5rem, 7vw, 9rem);
+  /* TV type scale: readable from a couch at any window size. Maxima are high so 4K scales like 1080p. */
+  --text-tv-label: clamp(0.9rem, 1.5vw, 4rem);
+  --text-tv-category: clamp(0.9rem, 1.6vw, 4.4rem);
+  --text-tv-value: clamp(1.5rem, 4vw, 10rem);
+  --text-tv-score: clamp(1.2rem, 2.6vw, 7rem);
+  --text-tv-clue: clamp(1.75rem, 4.2vw, 12rem);
+  --text-tv-title: clamp(2.5rem, 7vw, 18rem);
   /* TV overscan safe margins. */
   --spacing-safe-x: 4vw;
   --spacing-safe-y: 4vh;
+}
+
+[data-theme='christmas'] {
+  --font-display: 'Playfair Display', Georgia, serif;
+  /* Playfair is wider than Oswald: smaller category names so long words still fit the tile. */
+  --text-tv-category: clamp(0.8rem, 1.2vw, 3.3rem);
+  --header-tracking: 0;
+  --color-board-deep: #04180f;
+  --color-board-glow: #0f4a31;
+  --color-board: #14573b;
+  --color-board-hi: #1f7a54;
+  --color-header: #6b1424;
+  --color-gold: #e9bb55;
+  --color-good: #2f8f57;
+  --color-bad: #a3162b;
+  --color-answer: #6b1424;
 }
 
 html,
@@ -29,9 +80,94 @@ body,
 
 body {
   margin: 0;
-  background: var(--color-board-deep);
   color: white;
   font-family: var(--font-sans);
+  background: var(--color-board-deep) radial-gradient(ellipse 120% 80% at 50% -10%, var(--color-board-glow), var(--color-board-deep) 70%) fixed;
+}
+
+@layer base {
+  /* Playfair defaults to old-style figures, which look wrong for scores and values. */
+  .font-display {
+    font-variant-numeric: lining-nums;
+  }
+}
+
+@layer components {
+  /* Board tile / category header. Shadows are in em so they scale with the TV type scale. */
+  .tile,
+  .tile-header {
+    @apply bg-board relative rounded-[0.12em] font-display;
+    background-image: linear-gradient(180deg, var(--color-board-hi), var(--color-board) 55%);
+    box-shadow:
+      inset 0 0.03em 0 rgb(255 255 255 / 0.22),
+      inset 0 0 0 0.02em rgb(255 255 255 / 0.08),
+      0 0.05em 0.12em rgb(0 0 0 / 0.5);
+  }
+  .tile-header {
+    letter-spacing: var(--header-tracking, 0.03em);
+    background-image: linear-gradient(180deg, var(--color-header), color-mix(in srgb, var(--color-header) 80%, black));
+    box-shadow:
+      inset 0 -0.06em 0 var(--color-gold),
+      0 0.05em 0.12em rgb(0 0 0 / 0.5);
+  }
+  .tile-value {
+    @apply text-gold;
+    text-shadow: 0.05em 0.05em 0 rgb(0 0 0 / 0.55);
+  }
+  /* Content panels (question, scoreboard cards): same family as the tiles. */
+  .panel {
+    @apply rounded-xl bg-black/30 ring-1 ring-white/10;
+  }
+  .panel-board {
+    @apply rounded-xl;
+    background-image: linear-gradient(180deg, var(--color-board-hi), var(--color-board) 40%);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.14),
+      0 0.6em 1.6em rgb(0 0 0 / 0.4);
+  }
+
+  .btn {
+    @apply cursor-pointer rounded-lg bg-white/12 px-4 py-2 font-semibold transition duration-150 ease-out hover:bg-white/22 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold disabled:cursor-default disabled:opacity-30 disabled:active:scale-100;
+  }
+  .btn-gold {
+    @apply bg-gold text-black hover:bg-gold hover:brightness-110;
+  }
+  .btn-good {
+    @apply bg-good hover:bg-good hover:brightness-110;
+  }
+  .btn-bad {
+    @apply bg-bad hover:bg-bad hover:brightness-110;
+  }
+  .field {
+    @apply rounded-lg bg-black/40 px-3 py-2 text-lg ring-1 ring-white/15 transition focus:ring-2 focus:ring-gold focus:outline-none;
+  }
+  .notice {
+    @apply rounded-lg bg-amber-400/15 px-4 py-2 text-amber-200 ring-1 ring-amber-300/30;
+  }
+
+  .fade-in {
+    animation: fade-in 220ms ease-out both;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+}
+
+/* Brief cross-fade when the theme changes; added by src/theme/store.ts and removed after it ends. */
+.theme-fade,
+.theme-fade *,
+.theme-fade *::before,
+.theme-fade *::after {
+  transition:
+    background-color 300ms ease,
+    border-color 300ms ease,
+    color 300ms ease,
+    box-shadow 300ms ease,
+    opacity 300ms ease !important;
 }
 
 @keyframes twinkle {
@@ -54,5 +190,15 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .bulb {
     animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-in {
+    animation: none;
+  }
+  .theme-fade,
+  .theme-fade * {
+    transition: none !important;
   }
 }

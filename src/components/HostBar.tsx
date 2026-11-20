@@ -1,5 +1,6 @@
 import { allCluesUsed, canUndo } from '../game/selectors'
 import type { Action, GameState } from '../game/types'
+import { ThemeSwitch } from './ThemeSwitch'
 import { TvStatus } from './TvStatus'
 import { et } from '../strings/et'
 
@@ -10,7 +11,7 @@ type Props = {
   tvConnected: boolean
 }
 
-const button = 'cursor-pointer rounded bg-white/15 px-3 py-1.5 text-sm font-semibold hover:bg-white/25 disabled:cursor-default disabled:opacity-30'
+const button = 'btn px-3 py-1.5 text-sm'
 
 export function HostBar({ title, game, dispatch, tvConnected }: Props) {
   const undoable = canUndo(game)
@@ -28,7 +29,8 @@ export function HostBar({ title, game, dispatch, tvConnected }: Props) {
 
   return (
     <header className="flex flex-wrap items-center gap-3">
-      <h1 className="text-gold mr-auto text-2xl font-bold">{title ?? et.title}</h1>
+      <h1 className="font-display text-gold mr-auto text-3xl font-bold tracking-wide uppercase">{title ?? et.title}</h1>
+      <ThemeSwitch />
       <TvStatus connected={tvConnected} />
       {done && game.phase === 'board' && <span className="font-semibold text-green-400">{et.host.allUsed}</span>}
       <button type="button" className={button} disabled={!undoable} onClick={() => dispatch({ type: 'undo' })}>
@@ -38,7 +40,7 @@ export function HostBar({ title, game, dispatch, tvConnected }: Props) {
         {game.muted ? `🔇 ${et.host.unmute}` : `🔊 ${et.host.mute}`}
       </button>
       {game.phase === 'board' && (
-        <button type="button" className={done ? `${button} !bg-gold !text-black` : button} onClick={finish}>
+        <button type="button" className={done ? `${button} btn-gold` : button} onClick={finish}>
           {et.host.finish}
         </button>
       )}

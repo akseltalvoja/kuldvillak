@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { ThemeSwitch } from '../components/ThemeSwitch'
 import { TvStatus } from '../components/TvStatus'
 import { ContentError } from '../components/ContentError'
 import { contentHash } from '../content/fingerprint'
@@ -97,7 +98,7 @@ export function SetupScreen({ notice, tvConnected, onStart }: Props) {
   if (contentErrors) {
     return (
       <ContentError errors={contentErrors}>
-        <button type="button" onClick={() => setContentErrors(null)} className="cursor-pointer rounded bg-white/15 px-4 py-2 font-semibold hover:bg-white/25">
+        <button type="button" onClick={() => setContentErrors(null)} className="btn">
           {et.common.back}
         </button>
       </ContentError>
@@ -105,13 +106,16 @@ export function SetupScreen({ notice, tvConnected, onStart }: Props) {
   }
 
   return (
-    <main className="mx-auto flex h-full max-w-2xl flex-col justify-center gap-6 p-8">
-      <h1 className="text-gold text-5xl font-bold">
+    <main className="fade-in mx-auto flex h-full max-w-2xl flex-col justify-center gap-6 p-8">
+      <h1 className="font-display text-gold text-5xl font-bold tracking-wide uppercase">
         {et.title}: {et.setup.title}
       </h1>
-      <TvStatus connected={tvConnected} />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <TvStatus connected={tvConnected} />
+        <ThemeSwitch />
+      </div>
 
-      {notice && <p className="rounded bg-amber-400/20 px-4 py-2 text-amber-200">{notice}</p>}
+      {notice && <p className="notice">{notice}</p>}
 
       <section className="flex flex-col gap-2">
         <label htmlFor="game-id" className="font-semibold">
@@ -122,7 +126,7 @@ export function SetupScreen({ notice, tvConnected, onStart }: Props) {
           value={gameId}
           onChange={(e) => setGameId(e.target.value)}
           disabled={games.length === 0}
-          className="rounded bg-black/40 px-3 py-2 text-lg"
+          className="field"
         >
           {games.map((g) => (
             <option key={g.id} value={g.id} className="text-black">
@@ -142,20 +146,20 @@ export function SetupScreen({ notice, tvConnected, onStart }: Props) {
               aria-label={et.setup.changeColor}
               title={et.setup.changeColor}
               onClick={() => update(row.key, { color: freeColor(rows.filter((r) => r.key !== row.key), row.color) })}
-              className="h-10 w-10 shrink-0 cursor-pointer rounded-full border-2 border-white/60"
+              className="h-10 w-10 shrink-0 cursor-pointer rounded-full border-2 border-white/60 transition-transform duration-150 hover:scale-110"
               style={{ backgroundColor: row.color }}
             />
             <input
               aria-label={et.setup.teamName(i + 1)}
               value={row.name}
               onChange={(e) => update(row.key, { name: e.target.value })}
-              className="flex-1 rounded bg-black/40 px-3 py-2 text-lg"
+              className="field flex-1"
             />
             <button
               type="button"
               disabled={rows.length <= MIN_TEAMS}
               onClick={() => setRows((r) => r.filter((x) => x.key !== row.key))}
-              className="cursor-pointer rounded bg-white/10 px-3 py-2 text-sm hover:bg-white/20 disabled:cursor-default disabled:opacity-30"
+              className="btn px-3 text-sm"
             >
               {et.setup.removeTeam}
             </button>
@@ -165,7 +169,7 @@ export function SetupScreen({ notice, tvConnected, onStart }: Props) {
           type="button"
           disabled={rows.length >= MAX_TEAMS}
           onClick={addTeam}
-          className="cursor-pointer self-start rounded bg-white/10 px-3 py-2 text-sm hover:bg-white/20 disabled:cursor-default disabled:opacity-30"
+          className="btn self-start px-3 text-sm"
         >
           + {et.setup.addTeam}
         </button>
@@ -183,7 +187,7 @@ export function SetupScreen({ notice, tvConnected, onStart }: Props) {
         type="button"
         disabled={checking || !gameId}
         onClick={() => void start()}
-        className="bg-xmas-red cursor-pointer rounded-lg px-6 py-4 text-2xl font-bold hover:brightness-125 disabled:opacity-50"
+        className="btn btn-gold px-6 py-4 font-display text-3xl tracking-wide uppercase disabled:opacity-50"
       >
         {checking ? et.setup.checking : et.setup.start}
       </button>
