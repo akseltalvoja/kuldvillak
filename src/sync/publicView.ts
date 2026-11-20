@@ -36,6 +36,8 @@ function publicClue(game: GameState, content: Game): PublicClue | null {
   if (!category || !clue) return null
 
   const result: PublicClue = {
+    categoryIndex: active.categoryIndex,
+    clueIndex: active.clueIndex,
     categoryName: category.name,
     value: active.value,
     question: clue.question,

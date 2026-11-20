@@ -8,6 +8,7 @@
   --color-gold: #f5c542;
   --color-xmas-red: #c8102e;
   --color-xmas-green: #1b7a43;
+  --color-xmas-blue: #4dabf7;
   /* TV type scale: readable from a couch at any window size. */
   --text-tv-label: clamp(0.9rem, 1.5vw, 2rem);
   --text-tv-category: clamp(0.9rem, 1.6vw, 2.2rem);
@@ -31,4 +32,27 @@ body {
   background: var(--color-board-deep);
   color: white;
   font-family: var(--font-sans);
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 0.8vh 0.2vh currentColor;
+  }
+  50% {
+    opacity: 0.35;
+    box-shadow: none;
+  }
+}
+
+.bulb {
+  color: inherit;
+  animation: twinkle 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bulb {
+    animation: none;
+  }
 }

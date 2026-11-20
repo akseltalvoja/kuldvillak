@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { SOUND_KINDS } from '../audio/sounds'
 import { PhaseSchema, TeamSchema } from '../game/types'
 
 export const CHANNEL_NAME = 'kuldvillak'
@@ -7,6 +8,9 @@ export const HEARTBEAT_MS = 2000
 export const TV_TIMEOUT_MS = 5000
 
 const PublicClueSchema = z.object({
+  /** Board position, so the TV can zoom out of the right tile. */
+  categoryIndex: z.number().int().min(0),
+  clueIndex: z.number().int().min(0),
   categoryName: z.string(),
   value: z.number().int().positive(),
   question: z.string(),
@@ -32,7 +36,11 @@ export const PublicViewSchema = z.object({
   muted: z.boolean(),
 })
 
-export const HostMessageSchema = z.object({ type: z.literal('snapshot'), view: PublicViewSchema })
+export const HostMessageSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('snapshot'), view: PublicViewSchema }),
+  /** One-off event (not part of the state), so undo and reloads never replay a sound. */
+  z.object({ type: z.literal('sound'), kind: z.enum(SOUND_KINDS) }),
+])
 export const TvMessageSchema = z.object({ type: z.enum(['hello', 'ping']) })
 
 export type PublicView = z.infer<typeof PublicViewSchema>

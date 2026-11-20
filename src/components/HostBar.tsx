@@ -34,7 +34,9 @@ export function HostBar({ title, game, dispatch, tvConnected }: Props) {
       <button type="button" className={button} disabled={!undoable} onClick={() => dispatch({ type: 'undo' })}>
         ↶ {et.host.undo}
       </button>
-      {/* Mute button returns together with the sound effects (roadmap P2-1). */}
+      <button type="button" className={button} onClick={() => dispatch({ type: 'toggleMute' })}>
+        {game.muted ? `🔇 ${et.host.unmute}` : `🔊 ${et.host.mute}`}
+      </button>
       {game.phase === 'board' && (
         <button type="button" className={done ? `${button} !bg-gold !text-black` : button} onClick={finish}>
           {et.host.finish}

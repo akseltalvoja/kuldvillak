@@ -1,3 +1,4 @@
+import { Lights } from './components/Lights'
 import { HostGame } from './screens/HostGame'
 import { TvGame } from './screens/TvGame'
 import { et } from './strings/et'
@@ -12,7 +13,14 @@ function getView(): View {
 export default function App() {
   const view = getView()
 
-  if (view === 'host') return <HostGame />
+  if (view === 'host') {
+    return (
+      <>
+        <Lights compact />
+        <HostGame />
+      </>
+    )
+  }
   if (view === 'tv') return <TvGame />
 
   return (
@@ -26,6 +34,14 @@ export default function App() {
           {et.launcher.openTv}
         </a>
       </div>
+      <section className="max-w-xl space-y-2 rounded bg-black/30 p-4 text-white/80">
+        <h2 className="font-semibold text-white">{et.launcher.hintTitle}</h2>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>{et.launcher.hintSameBrowser}</li>
+          <li>{et.launcher.hintMoveTv}</li>
+          <li>{et.launcher.hintSound}</li>
+        </ul>
+      </section>
     </main>
   )
 }

@@ -1,6 +1,6 @@
 # Kuldvillak: Audit Report and Implementation Roadmap
 
-Audit date: 2026-11-20. **Status: P0 and P1 complete (same day); P2 and P3 not started.** Findings in sections 1–7 describe the state at audit time unless marked "resolved". No application files were modified. The only change was this report and a regenerated `dist/` (git-ignored) from the build check.
+Audit date: 2026-11-20. **Status: P0, P1 and P2 complete (same day); P3 not started.** Findings in sections 1–7 describe the state at audit time unless marked "resolved". No application files were modified. The only change was this report and a regenerated `dist/` (git-ignored) from the build check.
 
 Method: read all of `src/` (about 1150 lines), `tests/`, `PROJECT_SPEC.md`, `CLAUDE.md`, config and the three game JSON files. Ran typecheck, lint, tests and the production build. I did **not** drive the UI in a browser, so rendering and interaction claims are based on code reading and are marked accordingly.
 
@@ -69,7 +69,7 @@ Status key: WORKING (W), BROKEN (B), PARTIAL (P), NOT IMPLEMENTED (N), NEEDS VER
 | Add/subtract points | P | Only via Correct/Wrong on an active clue. There is no manual score adjustment for a host dispute or mistake outside a clue (undo only). |
 | Negative scores | W | Allowed and shown red. |
 | Score consistency | W | Pure reducer, integer scores, schema-enforced. |
-| Score count-up animation | N | |
+| Score count-up animation | W (resolved in P2) | TV scoreboard and winner screen; jumps straight to the value with reduced motion. |
 
 ### Persistence
 | Feature | Status | Notes |
@@ -84,11 +84,11 @@ Status key: WORKING (W), BROKEN (B), PARTIAL (P), NOT IMPLEMENTED (N), NEEDS VER
 |---|---|---|
 | TV window | W (resolved in P0) | Board, clue, answer, scoreboard and winner screens. Verified in headless Chrome. Winner screen and a real second display not yet visually checked. |
 | BroadcastChannel sync, `hello` handshake, "TV not connected" indicator | W (resolved in P0) | `src/sync/`. The indicator shows only once a game has started, not on the setup screen. |
-| Launcher | P | Two links exist. It lacks the "same browser/profile" explanation the spec asks for. |
+| Launcher | W (resolved in P2) | Explains same browser/profile, moving the TV window with F11, and the sound button. |
 | Keyboard shortcuts (Space, Esc, Ctrl/Cmd+Z) | W (resolved in P1) | `src/game/shortcuts.ts` (pure, unit-tested) plus `useHostShortcuts`. Verified in the browser. |
-| Sound effects, mute | N | The dead mute button was removed in P1. Sound and the button return together in P2-1. |
-| Christmas theme: snow, lights, tile zoom, confetti | N | Only color tokens exist. `framer-motion` is installed but never imported. |
-| `prefers-reduced-motion` | N | No animations exist yet. |
+| Sound effects, mute | W (resolved in P2) | Web Audio effects played by the TV only; mute button restored on the host. |
+| Christmas theme: snow, lights, tile zoom, confetti | W (resolved in P2) | Lights on host (compact) and TV; snow, tile zoom and confetti on the TV. |
+| `prefers-reduced-motion` | W (resolved in P2) | Snow, confetti and twinkle are off, and framer-motion transforms are disabled. Verified in the browser. |
 | Images in clues | W (resolved in P1) | `public/images/lumehelves.svg` on one sample clue. Shown on host and TV; the missing-image fallback was verified on both. |
 | Image preload | P | The host preloads all clue images into the shared HTTP cache. The TV does not preload separately. |
 | Responsive / TV typography | N/V | Host layout only. No `clamp()` / `vw` sizing. |
@@ -105,7 +105,7 @@ Severity is judged against the spec's definition of done.
 
 **B1 — High — ✅ RESOLVED in P0 — TV window and sync missing.** `src/App.tsx:15` renders `Placeholder` for `?view=tv`, and there is no `src/sync/`. *Why it matters:* the definition of done requires two synced windows, the host-only answer, and recovery when the TV window is reloaded. *Fix:* roadmap P0-1 to P0-3 (done).
 
-**B2 — High — ✅ RESOLVED in P1 (button removed until P2-1) — Sound mute is a dead control.** `HostBar.tsx` toggles `muted`, but no audio module exists. The UI suggests a feature that doesn't exist. *Fix:* roadmap P2-1 (build audio), or hide the button until then.
+**B2 — High — ✅ RESOLVED (button removed in P1, sound and button added in P2) — Sound mute is a dead control.** `HostBar.tsx` toggles `muted`, but no audio module exists. The UI suggests a feature that doesn't exist. *Fix:* roadmap P2-1 (build audio), or hide the button until then.
 
 **M1 — Medium — ACCEPTED (no action, per your decision) — Unhandled concurrent host windows.** `store.ts` writes localStorage on every change, but nothing prevents or detects a second `?view=host` tab. Each tab holds its own in-memory state and overwrites the other's saves. This breaks the "Host is the single writer" rule and could silently corrupt a game night. *Fix:* detect a second host via BroadcastChannel presence or the `storage` event and show a warning or read-only mode. Confirm with the user before choosing.
 
@@ -142,11 +142,11 @@ Ordered by the roadmap below.
 
 1. ~~TV window, TV board, TV clue view, TV scoreboard, TV winner screen.~~ Done in P0.
 2. ~~BroadcastChannel sync: host broadcasts snapshots, `hello` handshake, connection indicator on the host.~~ Done in P0.
-3. Sound (Web Audio) and the TV "Enable sound" button.
+3. ~~Sound (Web Audio) and the TV "Enable sound" button.~~ Done in P2.
 4. ~~Keyboard shortcuts.~~ Done in P1.
-5. Theme and animations: snow, lights, tile zoom, score count-up, confetti, reduced-motion support.
+5. ~~Theme and animations: snow, lights, tile zoom, score count-up, confetti, reduced-motion support.~~ Done in P2.
 6. ~~Images: directory, preload, TV display.~~ Done in P1 (one sample clue).
-7. Launcher explanation text, TV fullscreen (F11) hint, "TV not connected" indicator.
+7. ~~Launcher explanation text, TV fullscreen (F11) hint, "TV not connected" indicator.~~ Done in P0 and P2.
 8. ~~Game picker instead of free text.~~ Done in P1.
 9. ~~Manual score correction and team rename during play~~ Dropped by decision.
 10. Real question content (the three games are sample content, for example the title says "näidismäng").
@@ -167,7 +167,7 @@ Ordered by the roadmap below.
 
 ## 7. Testing results
 
-Baseline at audit time. After P1: 68 tests in 6 files (new `tests/gamelist.test.ts`; shortcuts, clue-value derivation and content hash added to existing files); typecheck, lint and build pass. After P0: 58 tests in 5 files (new `tests/sync.test.ts`, 6 tests), and typecheck, lint and build still pass. Two-window sync and the TV layout were checked in headless Chrome against the production build. A real second display and an offline run have still not been tested.
+Baseline at audit time. After P2: 69 tests in 7 files (new `tests/tileorigin.test.ts`; protocol and message tests extended); typecheck, lint and build pass. Production bundle grew from 333 kB to 501 kB (158 kB gzip) because `framer-motion` is now used. After P1: 68 tests in 6 files (new `tests/gamelist.test.ts`; shortcuts, clue-value derivation and content hash added to existing files); typecheck, lint and build pass. After P0: 58 tests in 5 files (new `tests/sync.test.ts`, 6 tests), and typecheck, lint and build still pass. Two-window sync and the TV layout were checked in headless Chrome against the production build. A real second display and an offline run have still not been tested.
 
 | Check | Result |
 |---|---|
@@ -211,10 +211,10 @@ Priorities: P0 blocks the basic purpose, P1 is core game function, P2 is importa
 ### P2 — Important
 | # | Task | Dep |
 |---|---|---|
-| P2-1 | Web Audio correct/wrong sounds, played by the TV window only. "Enable sound" button on the TV. | P0-2 |
-| P2-2 | Christmas theme: snow (throttled), string lights, deep-blue board on the TV and host. | P0-2 |
-| P2-3 | Animations: tile zoom, score count-up, winner confetti. All respect `prefers-reduced-motion`. | P2-2 |
-| P2-4 | Launcher text (same browser/profile), F11 hint on the TV. | P0-2 |
+| ✅ P2-1 | Web Audio correct/wrong sounds, played by the TV window only. "Enable sound" button on the TV. | P0-2 |
+| ✅ P2-2 | Christmas theme: snow (throttled), string lights, deep-blue board on the TV and host. | P0-2 |
+| ✅ P2-3 | Animations: tile zoom, score count-up, winner confetti. All respect `prefers-reduced-motion`. | P2-2 |
+| ✅ P2-4 | Launcher text (same browser/profile), F11 hint on the TV. | P0-2 |
 | P2-5 | ~~Manual score adjustment and team rename~~ (dropped, see section 9) | |
 
 ### P3 — Optional
@@ -250,6 +250,16 @@ Each step should leave the app runnable and finish with typecheck, lint and test
   - P1-2 stays dropped.
 - **Still unverified:** a real second display and overscan, offline run (P3-4), and the TV winner screen was only checked as text, not visually.
 - **Next: P2 (waiting for your go-ahead):** sound, theme, animations, launcher text and F11 hint.
+
+- **P2 done (2026-11-20).**
+  - **P2-1 sound:** `src/audio/sounds.ts` synthesizes a four-note chime (correct) and a falling buzz (wrong). The host sends an explicit `sound` message only when `answerCorrect` or `answerWrong` actually changes the state (`store.dispatch` now returns whether it did). The TV plays it. Undo, reloads and a muted game are silent. The TV shows an "Enable sound" button until clicked (browsers block audio before a click) and plays the chime once as confirmation. The host mute button is back.
+  - **P2-2 theme:** `Lights` (host compact, TV full), `Snow` (canvas, 20 fps cap, TV only), tokens in `index.css`.
+  - **P2-3 animations:** tile zoom out of the real tile position (`PublicClue` now carries `categoryIndex` and `clueIndex`, which are not secret), score count-up, winner confetti. A shared `useCanvasAnimation` hook runs the canvas effects.
+  - **P2-4 launcher and F11:** launcher instructions; the TV shows an F11 hint for 12 s unless already fullscreen.
+  - **Browser verification (headless Chrome):** oscillator counts per event (enable 4, correct 4, wrong 1, undo 0, muted 0); no sound before enabling; count-up sampled (0 → 100 → 232 → 343 → 500); snow and confetti draw pixels; reduced motion gives no snow and no twinkle; no page errors; screenshots of the board, mid-zoom, winner and launcher checked.
+  - **Not verified:** actual audio output through speakers (only that the audio nodes are created and scheduled), performance on the real TV (P3-4), and the F11 hint only in an emulated windowed screen.
+  - **Cost to know about:** bundle is about 170 kB larger because of `framer-motion`. Fine for local play; it could be trimmed with `LazyMotion` if ever needed.
+- **Next: P3 (waiting for your go-ahead):** font subsets and weights, small cleanups, real questions, and the rehearsal.
 
 ## 9. Decisions (answered 2026-11-20)
 

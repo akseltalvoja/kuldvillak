@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { SoundKind } from '../audio/sounds'
 import { CHANNEL_NAME, TV_TIMEOUT_MS, TvMessageSchema, type PublicView } from './protocol'
 
 /**
  * Host side: broadcasts the public view on every change and answers the TV's `hello`.
- * `view` must be memoized by the caller. Returns whether a TV was heard from recently.
+ * `view` must be memoized by the caller. `tvConnected` says whether a TV was heard from recently.
  */
-export function useHostSync(view: PublicView): boolean {
+export function useHostSync(view: PublicView): { tvConnected: boolean; sendSound: (kind: SoundKind) => void } {
   const [tvConnected, setTvConnected] = useState(false)
   const channelRef = useRef<BroadcastChannel | null>(null)
   const viewRef = useRef(view)
@@ -37,5 +38,7 @@ export function useHostSync(view: PublicView): boolean {
     channelRef.current?.postMessage({ type: 'snapshot', view })
   }, [view])
 
-  return tvConnected
+  const sendSound = useCallback((kind: SoundKind) => channelRef.current?.postMessage({ type: 'sound', kind }), [])
+
+  return { tvConnected, sendSound }
 }

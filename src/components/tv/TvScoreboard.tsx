@@ -1,4 +1,5 @@
 import type { Team } from '../../game/types'
+import { AnimatedNumber } from './AnimatedNumber'
 
 export function TvScoreboard({ teams, lockedOut = [] }: { teams: Team[]; lockedOut?: string[] }) {
   return (
@@ -10,7 +11,7 @@ export function TvScoreboard({ teams, lockedOut = [] }: { teams: Team[]; lockedO
           style={{ borderLeftColor: team.color }}
         >
           <div className="text-tv-label truncate font-semibold text-white/80">{team.name}</div>
-          <div className={`text-tv-score font-bold tabular-nums ${team.score < 0 ? 'text-red-400' : 'text-gold'}`}>{team.score}</div>
+          <div className={`text-tv-score font-bold tabular-nums ${team.score < 0 ? 'text-red-400' : 'text-gold'}`}><AnimatedNumber value={team.score} /></div>
         </li>
       ))}
     </ul>

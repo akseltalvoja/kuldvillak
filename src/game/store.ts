@@ -7,16 +7,23 @@ type Store = {
   game: GameState
   /** What happened to a previous save at startup, so the UI can tell the host. */
   restored: SavedState['kind']
-  dispatch: (action: Action) => void
+  /** Returns false when the action was a no-op (invalid in the current state). */
+  dispatch: (action: Action) => boolean
 }
 
 const saved = loadState()
 
 /** Host-only store. The TV window never creates or mutates this (see src/sync). */
-export const useGameStore = create<Store>((set) => ({
+export const useGameStore = create<Store>((set, get) => ({
   game: initialOrSaved(saved),
   restored: saved.kind,
-  dispatch: (action) => set((s) => ({ game: reduce(s.game, action) })),
+  dispatch: (action) => {
+    const before = get().game
+    const after = reduce(before, action)
+    if (after === before) return false
+    set({ game: after })
+    return true
+  },
 }))
 
 useGameStore.subscribe((state, prev) => {

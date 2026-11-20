@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Board } from '../components/Board'
 import { ClueView } from '../components/ClueView'
 import { ContentError } from '../components/ContentError'
@@ -20,12 +20,22 @@ import { contentHash } from '../content/fingerprint'
 export function HostGame() {
   const game = useGameStore((s) => s.game)
   const restored = useGameStore((s) => s.restored)
-  const dispatch = useGameStore((s) => s.dispatch)
+  const storeDispatch = useGameStore((s) => s.dispatch)
   const [showDiscardNotice, setShowDiscardNotice] = useState(restored === 'discarded')
   const content = useGameContent(game.phase === 'setup' ? null : game.gameId)
   const readyContent = content.status === 'ready' ? content.game : null
   const view = useMemo(() => buildPublicView(game, readyContent), [game, readyContent])
-  const tvConnected = useHostSync(view)
+  const { tvConnected, sendSound } = useHostSync(view)
+
+  // The TV plays sounds only on real score changes, so undo and reloads stay silent.
+  const dispatch = useCallback(
+    (action: Action) => {
+      const changed = storeDispatch(action)
+      if (changed && action.type === 'answerCorrect') sendSound('correct')
+      if (changed && action.type === 'answerWrong') sendSound('wrong')
+    },
+    [storeDispatch, sendSound],
+  )
   useHostShortcuts(game, dispatch)
 
   // Warm the HTTP cache so clue images appear instantly (the TV shares it, same origin).

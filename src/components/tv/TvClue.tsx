@@ -1,11 +1,21 @@
+import { motion } from 'framer-motion'
 import type { PublicClue } from '../../sync/protocol'
 import { et } from '../../strings/et'
 import { ClueImage } from '../ClueImage'
+import { tileOrigin } from './tileOrigin'
 
 /** Renders only what the public view carries; the answer exists here only after the host revealed it. */
 export function TvClue({ clue }: { clue: PublicClue }) {
   return (
-    <div className="flex h-full flex-col gap-[1.5vh]">
+    <motion.div
+      // Keyed by position so revealing the answer does not replay the zoom.
+      key={`${clue.categoryIndex}-${clue.clueIndex}`}
+      initial={{ scale: 0.15, opacity: 0 }}
+      animate={{ scale: 1, opacity: 1 }}
+      transition={{ duration: 0.45, ease: 'easeOut' }}
+      style={{ transformOrigin: tileOrigin(clue.categoryIndex, clue.clueIndex) }}
+      className="flex h-full flex-col gap-[1.5vh]"
+    >
       <div className="text-gold text-tv-category font-bold uppercase">
         {clue.categoryName} · {clue.value}
       </div>
@@ -19,6 +29,6 @@ export function TvClue({ clue }: { clue: PublicClue }) {
           <p className="text-tv-clue leading-snug font-bold">{clue.answer}</p>
         </div>
       )}
-    </div>
+    </motion.div>
   )
 }

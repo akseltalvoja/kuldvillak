@@ -3,6 +3,10 @@ export const et = {
   launcher: {
     openHost: 'Ava hosti aken',
     openTv: 'Ava telekaaken',
+    hintTitle: 'Enne alustamist',
+    hintSameBrowser: 'Ava mõlemad aknad samas brauseris ja samas profiilis, muidu aknad üksteist ei näe.',
+    hintMoveTv: 'Lohista telekaaken teleri ekraanile ja vajuta F11 täisekraani jaoks.',
+    hintSound: 'Vajuta telekaknas nuppu «Lülita heli sisse», et heli töötaks.',
   },
   content: {
     loading: 'Laen mängu…',
@@ -99,6 +103,8 @@ export const et = {
   tv: {
     waiting: 'Ootame mängu algust…',
     connecting: 'Ühendan hostiga…',
+    enableSound: '🔊 Lülita heli sisse',
+    fullscreenHint: 'Täisekraan: vajuta F11',
     winnerTitle: 'Mäng läbi!',
   },
   views: {
