@@ -1,8 +1,8 @@
 import { z } from 'zod'
-import { CATEGORY_COUNT, CLUE_VALUES } from '../content/schema'
+import { CATEGORY_COUNT, CLUE_VALUES, MAX_CATEGORY_COUNT } from '../content/schema'
 
 /** Bump whenever the shape of GameState changes. Older saves are then discarded, never loaded. */
-export const STATE_VERSION = 2
+export const STATE_VERSION = 3
 
 export const MIN_TEAMS = 2
 export const MAX_TEAMS = 6
@@ -18,7 +18,7 @@ export const TeamSchema = z.object({
 })
 
 export const ActiveClueSchema = z.object({
-  categoryIndex: index(CATEGORY_COUNT),
+  categoryIndex: index(MAX_CATEGORY_COUNT),
   clueIndex: index(CLUE_VALUES.length),
   value: z.number().int().positive(),
   /** Team ids that already answered wrongly on this clue. */
@@ -43,10 +43,19 @@ const UndoableSchema = z.object({
 export const GameStateSchema = UndoableSchema.extend({
   version: z.literal(STATE_VERSION),
   gameId: z.string(),
+  categoryCount: z.number().int().min(CATEGORY_COUNT).max(MAX_CATEGORY_COUNT),
   /** Fingerprint of the content the game was started with, to warn if the file changed since. */
   contentHash: z.string(),
   history: z.array(UndoableSchema),
   muted: z.boolean(),
+}).superRefine((state, ctx) => {
+  const snapshots = [...state.history, state]
+  snapshots.forEach((snapshot, i) => {
+    if (snapshot.active && snapshot.active.categoryIndex >= state.categoryCount) {
+      const path = i === state.history.length ? ['active', 'categoryIndex'] : ['history', i, 'active', 'categoryIndex']
+      ctx.addIssue({ code: 'custom', path, message: 'Active clue category is outside the game.' })
+    }
+  })
 })
 
 export type Team = z.infer<typeof TeamSchema>
@@ -58,7 +67,7 @@ export type GameState = z.infer<typeof GameStateSchema>
 export type TeamInput = { name: string; color: string }
 
 export type Action =
-  | { type: 'startGame'; gameId: string; contentHash: string; teams: TeamInput[] }
+  | { type: 'startGame'; gameId: string; contentHash: string; categoryCount: number; teams: TeamInput[] }
   | { type: 'selectClue'; categoryIndex: number; clueIndex: number }
   | { type: 'revealAnswer' }
   | { type: 'answerCorrect'; teamId: string }

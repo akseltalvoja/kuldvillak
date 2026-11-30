@@ -58,7 +58,7 @@ export function TvGame() {
         <main className="px-safe-x py-safe-y flex h-full flex-col gap-[2vh]">
           <div className="min-h-0 flex-1">
             {view.phase === 'board' && <TvBoard categories={view.categories} highlight={highlight} />}
-            {view.phase === 'clue' && view.active && <TvClue clue={view.active} />}
+            {view.phase === 'clue' && view.active && <TvClue clue={view.active} categoryCount={view.categories.length} />}
             {view.phase === 'winner' && <TvWinner teams={view.teams} />}
           </div>
           {view.phase !== 'winner' && <TvScoreboard teams={view.teams} lockedOut={view.active?.lockedOut} correctTeamId={view.active?.correctTeamId} />}

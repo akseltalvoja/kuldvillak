@@ -28,7 +28,10 @@ export function Board({ game, state, onSelect, onHighlight }: Props) {
   }
 
   return (
-    <div className="grid h-full grid-cols-5 gap-2">
+    <div
+      className="grid h-full gap-2"
+      style={{ gridTemplateColumns: `repeat(${game.categories.length}, minmax(0, 1fr))` }}
+    >
       {game.categories.map((category, c) => (
         <div key={c} className="flex flex-col gap-2">
           <div className="tile-header flex min-h-16 items-center justify-center px-2 text-center text-base leading-tight font-bold uppercase">

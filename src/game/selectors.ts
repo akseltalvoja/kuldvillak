@@ -1,4 +1,4 @@
-import { CATEGORY_COUNT, CLUE_VALUES } from '../content/schema'
+import { CLUE_VALUES } from '../content/schema'
 import type { GameState, Team } from './types'
 
 export function clueKey(categoryIndex: number, clueIndex: number): string {
@@ -9,8 +9,8 @@ export function isClueUsed(state: Pick<GameState, 'usedClues'>, categoryIndex: n
   return state.usedClues.includes(clueKey(categoryIndex, clueIndex))
 }
 
-export function allCluesUsed(state: Pick<GameState, 'usedClues'>): boolean {
-  return state.usedClues.length >= CATEGORY_COUNT * CLUE_VALUES.length
+export function allCluesUsed(state: Pick<GameState, 'usedClues' | 'categoryCount'>): boolean {
+  return state.usedClues.length >= state.categoryCount * CLUE_VALUES.length
 }
 
 /** True when every team has answered the active clue wrongly. The host then closes the clue. */

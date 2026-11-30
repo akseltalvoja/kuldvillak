@@ -1,6 +1,6 @@
 import type { z } from 'zod'
 import { et } from '../strings/et'
-import { CATEGORY_COUNT, CLUE_VALUES, GameSchema, type Game } from './schema'
+import { CATEGORY_COUNT, CLUE_VALUES, GameSchema, MAX_CATEGORY_COUNT, type Game } from './schema'
 
 export type LoadResult = { ok: true; game: Game } | { ok: false; errors: string[] }
 
@@ -43,7 +43,11 @@ function describeProblem(issue: Issue, path: readonly PropertyKey[]): string {
       return T.problem.missing
     case 'too_small':
     case 'too_big':
-      if (issue.origin === 'array') return T.problem.count(path.includes('clues') ? CLUE_VALUES.length : CATEGORY_COUNT)
+      if (issue.origin === 'array') {
+        return path[0] === 'categories' && path.length === 1
+          ? T.problem.categoryCount(CATEGORY_COUNT, MAX_CATEGORY_COUNT)
+          : T.problem.count(CLUE_VALUES.length)
+      }
       return T.problem.empty
     default:
       return issue.message

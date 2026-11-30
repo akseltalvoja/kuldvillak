@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { et } from '../strings/et'
 
 const GameListSchema = z
-  .array(z.object({ id: z.string().regex(/^[\w-]+$/), title: z.string().trim().min(1) }))
+  .array(z.object({ id: z.string().regex(/^[\w-]+(?:\.[\w-]+)*$/), title: z.string().trim().min(1) }))
   .min(1)
 
 export type GameListEntry = z.infer<typeof GameListSchema>[number]

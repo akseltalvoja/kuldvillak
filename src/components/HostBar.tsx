@@ -1,5 +1,6 @@
 import { allCluesUsed, canUndo } from '../game/selectors'
 import type { Action, GameState } from '../game/types'
+import { CLUE_VALUES } from '../content/schema'
 import { ThemeSwitch } from './ThemeSwitch'
 import { TvStatus } from './TvStatus'
 import { et } from '../strings/et'
@@ -18,7 +19,7 @@ export function HostBar({ title, game, dispatch, tvConnected }: Props) {
   const done = allCluesUsed(game)
 
   function finish() {
-    const left = 25 - game.usedClues.length
+    const left = game.categoryCount * CLUE_VALUES.length - game.usedClues.length
     const message = left > 0 ? et.host.confirmFinishEarly(left) : et.host.confirmFinish
     if (window.confirm(message)) dispatch({ type: 'finishGame' })
   }

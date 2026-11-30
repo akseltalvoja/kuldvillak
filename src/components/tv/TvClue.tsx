@@ -5,7 +5,7 @@ import { ClueImage } from '../ClueImage'
 import { tileOrigin } from './tileOrigin'
 
 /** Renders only what the public view carries; the answer exists here only after the host revealed it. */
-export function TvClue({ clue }: { clue: PublicClue }) {
+export function TvClue({ clue, categoryCount }: { clue: PublicClue; categoryCount: number }) {
   return (
     <motion.div
       // Keyed by position so revealing the answer does not replay the zoom.
@@ -13,7 +13,7 @@ export function TvClue({ clue }: { clue: PublicClue }) {
       initial={{ scale: 0.15, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ duration: 0.45, ease: 'easeOut' }}
-      style={{ transformOrigin: tileOrigin(clue.categoryIndex, clue.clueIndex) }}
+      style={{ transformOrigin: tileOrigin(clue.categoryIndex, clue.clueIndex, categoryCount) }}
       className="flex h-full flex-col gap-[1.5vh]"
     >
       <div className="font-display text-gold text-tv-category font-bold tracking-wide uppercase">

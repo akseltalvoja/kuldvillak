@@ -19,6 +19,7 @@ export const et = {
       missing: 'puudub või on vale tüüpi',
       empty: 'ei tohi olla tühi',
       count: (expected: number) => `peab olema täpselt ${expected}`,
+      categoryCount: (min: number, max: number) => `peab olema ${min} või ${max}`,
       value: (expected: number) => `väärtus peab olema ${expected}`,
       imagePath: 'pildi tee peab olema suhteline (nt images/pilt.jpg), ilma .. ja veebiaadressita',
     },

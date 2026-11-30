@@ -15,8 +15,8 @@ function run(state: GameState, ...actions: Action[]): GameState {
   return actions.reduce(reduce, state)
 }
 
-function started(): GameState {
-  return reduce(createInitialState(), { type: 'startGame', gameId: 'g', contentHash: 'h', teams })
+function started(categoryCount = 5): GameState {
+  return reduce(createInitialState(), { type: 'startGame', gameId: 'g', contentHash: 'h', categoryCount, teams })
 }
 
 const open = (c = 0, i = 0): Action => ({ type: 'selectClue', categoryIndex: c, clueIndex: i })
@@ -28,12 +28,14 @@ describe('startGame', () => {
       type: 'startGame',
       gameId: 'g',
       contentHash: 'h',
+      categoryCount: 5,
       teams: [
         { name: '  A ', color: 'red' },
         { name: 'B', color: 'blue' },
       ],
     })
     expect(s.phase).toBe('board')
+    expect(s.categoryCount).toBe(5)
     expect(s.teams).toEqual([
       { id: 't1', name: 'A', color: 'red', score: 0 },
       { id: 't2', name: 'B', color: 'blue', score: 0 },
@@ -42,16 +44,24 @@ describe('startGame', () => {
 
   test('rejects invalid teams without changing state', () => {
     const initial = createInitialState()
-    const bad = (t: { name: string; color: string }[]) => reduce(initial, { type: 'startGame', gameId: 'g', contentHash: 'h', teams: t })
+    const bad = (t: { name: string; color: string }[]) => reduce(initial, { type: 'startGame', gameId: 'g', contentHash: 'h', categoryCount: 5, teams: t })
     expect(bad([teams[0]])).toBe(initial)
     expect(bad([teams[0], { name: ' punased ', color: 'x' }])).toBe(initial)
     expect(bad([teams[0], { name: '', color: 'x' }])).toBe(initial)
     expect(bad(Array.from({ length: 7 }, (_, i) => ({ name: `T${i}`, color: 'x' })))).toBe(initial)
   })
 
+  test('stores the selected six-category count and rejects unsupported counts', () => {
+    expect(started(6).categoryCount).toBe(6)
+    const initial = createInitialState()
+    for (const categoryCount of [4, 7]) {
+      expect(reduce(initial, { type: 'startGame', gameId: 'g', contentHash: 'h', categoryCount, teams })).toBe(initial)
+    }
+  })
+
   test('cannot restart a running game', () => {
     const s = started()
-    expect(reduce(s, { type: 'startGame', gameId: 'g', contentHash: 'h', teams })).toBe(s)
+    expect(reduce(s, { type: 'startGame', gameId: 'g', contentHash: 'h', categoryCount: 5, teams })).toBe(s)
   })
 })
 
@@ -81,6 +91,14 @@ describe('clue flow', () => {
     expect(reduce(inClue, open(1, 1))).toBe(inClue)
     const used = run(s, open(), { type: 'closeClue' })
     expect(reduce(used, open())).toBe(used)
+  })
+
+  test('six-category games allow their last category but reject indexes beyond it', () => {
+    const fiveCategoryGame = started()
+    const sixCategoryGame = started(6)
+    expect(reduce(fiveCategoryGame, open(5, 0))).toBe(fiveCategoryGame)
+    expect(reduce(sixCategoryGame, open(5, 4)).active?.categoryIndex).toBe(5)
+    expect(reduce(sixCategoryGame, open(6, 0))).toBe(sixCategoryGame)
   })
 
   test('correct answer adds the value, reveals the answer and keeps the clue open until closed', () => {
@@ -187,12 +205,17 @@ describe('finishing', () => {
     expect(reduce(inClue, { type: 'finishGame' })).toBe(inClue)
   })
 
-  test('allCluesUsed is true after all 25 clues are closed', () => {
+  test('allCluesUsed uses the active game’s category count', () => {
     const actions: Action[] = []
     for (let c = 0; c < 5; c++) for (let i = 0; i < 5; i++) actions.push(open(c, i), { type: 'closeClue' })
     const s = run(started(), ...actions)
     expect(allCluesUsed(s)).toBe(true)
     expect(allCluesUsed(started())).toBe(false)
+
+    const sixCategoryActions = actions.slice()
+    for (let i = 0; i < 5; i++) sixCategoryActions.push(open(5, i), { type: 'closeClue' })
+    expect(allCluesUsed(run(started(6), ...actions))).toBe(false)
+    expect(allCluesUsed(run(started(6), ...sixCategoryActions))).toBe(true)
   })
 
   test('winners returns every team on a tie, rankedTeams sorts by score', () => {
