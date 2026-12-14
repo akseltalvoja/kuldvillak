@@ -4,6 +4,7 @@ export const et = {
     openHost: 'Ava hosti aken',
     openTv: 'Ava telekaaken',
     hintTitle: 'Enne alustamist',
+    hintSameBrowser: 'Ava hostiaken ja telekaaken samas brauseris ühes arvutis.',
     hintSameNetwork: 'Teises arvutis ava hosti arvuti võrguaadress ja vali „Ava telekaaken“. Mõlemad arvutid peavad olema samas võrgus.',
     hintMoveTv: 'Lohista telekaaken teleri ekraanile ja vajuta F11 täisekraani jaoks.',
     hintSound: 'Vajuta telekaknas nuppu «Lülita heli sisse», et heli töötaks.',
