@@ -40,7 +40,7 @@ export default function App() {
       <section className="panel max-w-xl space-y-2 p-5 text-white/80">
         <h2 className="font-semibold text-white">{et.launcher.hintTitle}</h2>
         <ul className="list-disc space-y-1 pl-5">
-          <li>{et.launcher.hintSameBrowser}</li>
+          <li>{et.launcher.hintSameNetwork}</li>
           <li>{et.launcher.hintMoveTv}</li>
           <li>{et.launcher.hintSound}</li>
         </ul>

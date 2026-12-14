@@ -1,8 +1,8 @@
 import { z } from 'zod'
 import { SOUND_KINDS } from '../audio/sounds'
 import { PhaseSchema, TeamSchema } from '../game/types'
+import { THEMES } from '../theme/themes'
 
-export const CHANNEL_NAME = 'kuldvillak'
 /** TV pings this often; the host treats the TV as gone after TV_TIMEOUT_MS of silence. */
 export const HEARTBEAT_MS = 2000
 export const TV_TIMEOUT_MS = 5000
@@ -37,6 +37,7 @@ export const PublicViewSchema = z.object({
   teams: z.array(TeamSchema),
   active: PublicClueSchema.nullable(),
   muted: z.boolean(),
+  theme: z.enum(THEMES),
 })
 
 export const HostMessageSchema = z.discriminatedUnion('type', [
@@ -52,3 +53,4 @@ export type PublicView = z.infer<typeof PublicViewSchema>
 export type TileRef = { categoryIndex: number; clueIndex: number }
 export type PublicClue = z.infer<typeof PublicClueSchema>
 export type HostMessage = z.infer<typeof HostMessageSchema>
+export type TvMessage = z.infer<typeof TvMessageSchema>

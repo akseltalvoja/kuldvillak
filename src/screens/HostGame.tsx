@@ -16,15 +16,17 @@ import { SetupScreen } from './SetupScreen'
 import { useHostShortcuts } from './useHostShortcuts'
 import { assetUrl } from '../content/loader'
 import { contentHash } from '../content/fingerprint'
+import { useThemeStore } from '../theme/store'
 
 export function HostGame() {
   const game = useGameStore((s) => s.game)
   const restored = useGameStore((s) => s.restored)
   const storeDispatch = useGameStore((s) => s.dispatch)
+  const theme = useThemeStore((s) => s.theme)
   const [showDiscardNotice, setShowDiscardNotice] = useState(restored === 'discarded')
   const content = useGameContent(game.phase === 'setup' ? null : game.gameId)
   const readyContent = content.status === 'ready' ? content.game : null
-  const view = useMemo(() => buildPublicView(game, readyContent), [game, readyContent])
+  const view = useMemo(() => buildPublicView(game, readyContent, theme), [game, readyContent, theme])
   const { tvConnected, sendSound, sendHighlight } = useHostSync(view)
 
   // The TV plays sounds only on real score changes, so undo and reloads stay silent.
@@ -38,7 +40,7 @@ export function HostGame() {
   )
   useHostShortcuts(game, dispatch)
 
-  // Warm the HTTP cache so clue images appear instantly (the TV shares it, same origin).
+  // Warm the browser cache for the host's clue images.
   useEffect(() => {
     readyContent?.categories.forEach((c) => c.clues.forEach((clue) => clue.image && Object.assign(new Image(), { src: assetUrl(clue.image) })))
   }, [readyContent])

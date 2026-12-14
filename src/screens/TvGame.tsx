@@ -10,6 +10,7 @@ import { TvWinner } from '../components/tv/TvWinner'
 import { et } from '../strings/et'
 import { HIGHLIGHT_MS, type TileRef } from '../sync/protocol'
 import { useTvSync } from '../sync/useTvSync'
+import { useThemeStore } from '../theme/store'
 
 /** Read-only audience display. It never dispatches game actions. */
 export function TvGame() {
@@ -36,6 +37,10 @@ export function TvGame() {
   useEffect(() => {
     mutedRef.current = view?.muted ?? false
   }, [view?.muted])
+
+  useEffect(() => {
+    if (view?.theme) useThemeStore.setState({ theme: view.theme })
+  }, [view?.theme])
 
   async function enableSound() {
     await player.enable()

@@ -1,15 +1,16 @@
 import type { Game } from '../content/schema'
 import { isClueUsed } from '../game/selectors'
 import type { GameState } from '../game/types'
+import { DEFAULT_THEME, type ThemeId } from '../theme/themes'
 import type { PublicClue, PublicView } from './protocol'
 
 /**
  * Pure: the only place that decides what the TV may see. Without content (setup, loading,
  * load error) the TV gets the 'setup' phase, which it renders as a waiting screen.
  */
-export function buildPublicView(game: GameState, content: Game | null): PublicView {
+export function buildPublicView(game: GameState, content: Game | null, theme: ThemeId = DEFAULT_THEME): PublicView {
   if (!content || game.phase === 'setup') {
-    return { phase: 'setup', title: '', categories: [], teams: game.teams, active: null, muted: game.muted }
+    return { phase: 'setup', title: '', categories: [], teams: game.teams, active: null, muted: game.muted, theme }
   }
 
   const categories = content.categories.map((category, c) => ({
@@ -25,6 +26,7 @@ export function buildPublicView(game: GameState, content: Game | null): PublicVi
     teams: game.teams,
     active: game.phase === 'clue' ? publicClue(game, content) : null,
     muted: game.muted,
+    theme,
   }
 }
 
