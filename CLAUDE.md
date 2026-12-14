@@ -9,6 +9,7 @@ Do not add dependencies without a clear reason. Prefer the platform (BroadcastCh
 ## Commands
 - `npm run dev` — dev server (development only)
 - `npm run build && npm run preview` — production build; this is how the game is run on game night
+- `npm run build && npm run preview -- --host --strictPort` — production build for two computers on the same network
 - `npm test` — Vitest
 - `npm run lint` / `npm run typecheck`
 
@@ -18,7 +19,7 @@ Before finishing any task: typecheck, lint and tests must pass.
 1. **Game logic lives in `src/game/` and must not import React or touch the DOM.** UI components only read state and dispatch actions.
 2. **The Host window is the only writer of game state.** The TV window is read-only and renders snapshots received through `src/sync/`. Never add logic to the TV that mutates state.
 3. **Never leak the answer.** The TV renders only fields the snapshot marks public (`answerPublic`). Answers are shown in host-only components.
-4. **No router, no backend.** Views are selected with `?view=host|tv`.
+4. **Views are selected with `?view=host|tv`.** The Vite relay forwards messages between the views and the host browser owns the game state.
 5. **Content is data.** Questions live in `public/games/*.json` and are validated with the Zod schema in `src/content/`. Types are derived from the schema (`z.infer`).
 6. **Persisted state is versioned.** Any change to the shape of `GameState` bumps `version`, and a mismatched saved state must fall back gracefully, never crash.
 7. **Everything works offline.** No CDN fonts, scripts or images.
@@ -41,7 +42,7 @@ Before finishing any task: typecheck, lint and tests must pass.
 - Test on the real two-window setup (or two browser windows on the same origin) for anything touching sync.
 
 ## Key decisions (and why)
-- **Two windows with BroadcastChannel, not a server:** the TV is an extended display, so the host needs private info (answers) the audience must not see, and a local server would add failure modes.
+- **Local Vite relay:** the host sends public snapshots and the relay forwards them to the audience display over the local network.
 - **Zustand over Redux/Context:** minimal boilerplate and built-in `persist`.
 - **Zod for content:** typos in hand-written JSON should fail loudly with a readable message, not mid-game.
 - **Synthesized sound effects (Web Audio):** no asset files to find or license. The TV window needs one user click to enable audio.

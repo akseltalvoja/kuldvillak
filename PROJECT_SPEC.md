@@ -1,14 +1,14 @@
 # Kuldvillak — Project Specification
 
 A browser-based, Jeopardy-style quiz game for friends on Christmas Eve.
-Runs locally on a laptop, with the TV as an extended display. No backend, no internet required.
+Runs locally with the TV as an extended display or with a second computer on the same local network. No internet required.
 
 ## 1. Agreed requirements
 
 | Topic | Decision |
 |---|---|
 | Control | One host controls everything. No buzzers. |
-| Displays | Extended display: a **Host window** (laptop) and a **TV window** (television). |
+| Displays | A **Host window** and a **TV window**, on an extended display or a second computer on the same network. |
 | Language | Estonian only. All UI strings live in one file. |
 | Title | "Kuldvillak" |
 | Board | 1 round, 5 or 6 categories x 5 clues, values 100/200/300/400/500 |
@@ -32,7 +32,7 @@ Runs locally on a laptop, with the TV as an extended display. No backend, no int
 - Undo of the last score action.
 - Winner screen, with ties handled.
 - Auto-save and resume; "new game" with confirmation.
-- Host and TV windows synced via BroadcastChannel.
+- Host and TV windows synced through the local Vite server.
 - Correct/wrong sound effects with a mute toggle.
 - Christmas theme and animations (tile zoom, score count-up, snow, winner celebration).
 - Content validation with readable errors.
@@ -45,12 +45,12 @@ Online play, phone buzzers, user accounts, a database, multiple rounds.
 
 ## 3. Architecture
 
-- **Client-only SPA.** React + TypeScript + Vite + Tailwind CSS. No router. The view is selected by query string: `/?view=host` and `/?view=tv`. The default URL shows a small launcher with two buttons to open each window.
-- **Single source of truth: the Host window.** It owns the game store, persists to localStorage, and broadcasts full state snapshots over `BroadcastChannel("kuldvillak")` on every change.
+- **SPA.** React + TypeScript + Vite + Tailwind CSS. The view is selected by query string (`/?view=host` or `/?view=tv`). The default URL shows a launcher with two buttons to open each window.
+- **Single source of truth — the Host window.** It owns the game store, persists to localStorage, and sends public snapshots over the Vite message relay on every change. The relay forwards messages over server-sent events.
 - **The TV window is read-only.** It renders the latest snapshot. On load it sends a `hello` message and the host replies with the current snapshot. If the TV is closed and reopened mid-game, it recovers automatically.
 - **Pure game logic** in `src/game/` (reducer-style functions and a Zustand store). It has no React or DOM imports and is unit-tested.
 - **Content is data.** Boards in `public/games/*.json`, images in `public/images/`.
-- **Run on game night with a production build** (`npm run build && npm run preview`), not the dev server. Both windows must open from the same origin in the same browser profile, because BroadcastChannel is same-origin only.
+- **Run on game night with a production build** (`npm run build && npm run preview`). For two computers on the same network, run `npm run build && npm run preview -- --host --strictPort` on the host computer. Open `http://localhost:4173/?view=host` there. On the second computer, open the `Network` URL printed by Vite and select **Ava telekaaken**, or append `?view=tv` to the URL.
 
 ### Stack
 React 18+, TypeScript (strict), Vite, Tailwind CSS, Zustand (with persist), Zod, Framer Motion, Vitest. Fonts bundled locally (e.g. via `@fontsource`), with full Estonian character support (õ ä ö ü š ž).
@@ -129,7 +129,7 @@ Validated by a Zod schema: exactly 5 or 6 categories, 5 clues each, values 100-5
 | TV window closed or reloaded | `hello` handshake restores it from the host. |
 | Host window reloaded | State restored from localStorage, re-broadcast to the TV. |
 | Game state shape changes | The state version is incremented; saves from older versions are discarded rather than migrated. |
-| Windows opened in different browsers or profiles | Launcher explains this; a "TV not connected" indicator on the host. |
+| TV computer cannot reach the host computer | Use the server's Network URL on the same local network and check the connection indicator on the host. |
 | Malformed content JSON | Zod validation with readable error screen. |
 | Missing or huge image | Placeholder on error, `object-fit: contain`, preload on board load. |
 | No internet | No CDN assets; fonts bundled. |
@@ -150,7 +150,7 @@ kuldvillak/
 │   └── images/          # clue images
 ├── src/
 │   ├── game/            # types, reducer/actions, store, selectors (no React)
-│   ├── sync/            # BroadcastChannel host/tv sync
+│   ├── sync/            # host/tv sync client
 │   ├── content/         # Zod schema, loader, validation errors
 │   ├── audio/           # Web Audio sound effects
 │   ├── components/      # Board, Tile, ClueView, Scoreboard, Snow, Lights, ...
@@ -169,7 +169,7 @@ Each step ends with a working, committable state.
 2. **Content layer.** Zod schema, loader, sample `christmas-2026.json`, readable error screen, tests.
 3. **Game logic.** Types, actions (select clue, correct, wrong, nobody, reveal, undo, finish), store with persist and versioning. Unit tests for scoring, lockouts, undo, ties.
 4. **Host UI (functional, unstyled-ish).** Setup, board, clue view with controls, scoreboard. Playable end to end on one window.
-5. **Sync.** BroadcastChannel host/tv protocol, TV view, `hello` handshake, connection indicator.
+5. **Sync.** Local relay and host/TV protocol, TV view, `hello` handshake, connection indicator.
 6. **TV UI.** Board, clue and answer display, scoreboard, winner screen, with TV-scale typography.
 7. **Theme and animation.** Christmas styling, snow, lights, tile zoom, score count-up, winner celebration, reduced-motion support.
 8. **Sound.** Web Audio effects, enable-sound button, mute toggle.

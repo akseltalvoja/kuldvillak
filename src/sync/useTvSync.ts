@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { SoundKind } from '../audio/sounds'
-import { CHANNEL_NAME, HEARTBEAT_MS, HostMessageSchema, type PublicView, type TileRef } from './protocol'
+import { openSyncChannel } from './channel'
+import { HEARTBEAT_MS, HostMessageSchema, type PublicView, type TileRef } from './protocol'
 
 /**
  * TV side: read-only. Asks the host for a snapshot on load and keeps pinging so the host can show "connected".
@@ -17,9 +18,8 @@ export function useTvSync(onSound: (kind: SoundKind) => void, onHighlight: (tile
   }, [onSound, onHighlight])
 
   useEffect(() => {
-    const channel = new BroadcastChannel(CHANNEL_NAME)
-    channel.onmessage = (event: MessageEvent<unknown>) => {
-      const message = HostMessageSchema.safeParse(event.data)
+    const channel = openSyncChannel('tv', (data) => {
+      const message = HostMessageSchema.safeParse(data)
       if (!message.success) return
       if (message.data.type === 'snapshot') {
         setView(message.data.view)
@@ -28,8 +28,10 @@ export function useTvSync(onSound: (kind: SoundKind) => void, onHighlight: (tile
       }
       else if (message.data.type === 'highlight') onHighlightRef.current(message.data)
       else onSoundRef.current(message.data.kind)
-    }
-    channel.postMessage({ type: 'hello' })
+    }, () => channel.postMessage({ type: 'hello' }), () => {
+      setView(null)
+      onHighlightRef.current(null)
+    })
     const timer = setInterval(() => channel.postMessage({ type: 'ping' }), HEARTBEAT_MS)
     return () => {
       clearInterval(timer)
