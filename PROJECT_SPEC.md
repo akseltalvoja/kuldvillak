@@ -11,7 +11,7 @@ Runs locally on a laptop, with the TV as an extended display. No backend, no int
 | Displays | Extended display: a **Host window** (laptop) and a **TV window** (television). |
 | Language | Estonian only. All UI strings live in one file. |
 | Title | "Kuldvillak" |
-| Board | 1 round, 5 categories x 5 clues, values 100/200/300/400/500 |
+| Board | 1 round, 5 or 6 categories x 5 clues, values 100/200/300/400/500 |
 | Teams | 2-6 named teams, set up at start. Scores may go negative. |
 | Turn order | Not tracked. The host decides who picks next. |
 | Answering | Any team may answer. After a wrong answer, other teams may try. |
@@ -26,7 +26,7 @@ Runs locally on a laptop, with the TV as an extended display. No backend, no int
 
 ### v1 (must have)
 - Setup screen: 2-6 teams, name and color each, pick a game file.
-- Board with 25 tiles; used tiles are dimmed and disabled.
+- Board with 25 or 30 tiles; used tiles are dimmed and disabled.
 - Clue flow (see section 4).
 - Scoreboard always visible on both windows.
 - Undo of the last score action.
@@ -69,7 +69,7 @@ Clue stages: `question -> answerRevealed`. A flag `answerPublic` controls whethe
 3. At any point the host may press **Show answer to everyone**. The TV displays it. After awarding or closing, the host returns to the board.
 4. Rule: once the answer is public, further wrong/correct awards are still allowed (the host may be settling a dispute), but the clue closes only on an explicit "Done" or a Correct award.
 5. **Undo** reverts the most recent score or clue-state change (single level in v1, multi-level if cheap).
-6. When all 25 tiles are used, the host sees a "Finish game" prompt that leads to the winner screen. The host may also end early, with confirmation.
+6. When all tiles are used (25 or 30, depending on the game), the host sees a "Finish game" prompt that leads to the winner screen. The host may also end early, with confirmation.
 
 ### Data model (implemented in `src/game/types.ts`)
 ```ts
@@ -84,6 +84,7 @@ type GameState = {
   version: number;          // bump on schema change; mismatched saves are discarded
   phase: 'setup' | 'board' | 'clue' | 'winner';
   gameId: string;
+  categoryCount: 5 | 6;     // validated board size for clue bounds and completion
   teams: Team[];
   usedClues: string[];      // keys like "2-3" (category-clue)
   active: ActiveClue | null;
@@ -108,7 +109,7 @@ Invalid actions are no-ops. A wrong answer never auto-closes the clue; when ever
   ]
 }
 ```
-Validated by a Zod schema: exactly 5 categories, 5 clues each, values 100-500 ascending, non-empty strings, image path optional. Errors name the category and clue, for example `Category 3 "Filmid", clue 2: answer is missing`.
+Validated by a Zod schema: exactly 5 or 6 categories, 5 clues each, values 100-500 ascending, non-empty strings, image path optional. Errors name the category and clue, for example `Category 3 "Filmid", clue 2: answer is missing`.
 
 ## 5. UX and design
 
@@ -127,6 +128,7 @@ Validated by a Zod schema: exactly 5 categories, 5 clues each, values 100-500 as
 | Refresh or crash mid-game | Auto-save plus version number. Mismatched version offers "start new game" instead of crashing. |
 | TV window closed or reloaded | `hello` handshake restores it from the host. |
 | Host window reloaded | State restored from localStorage, re-broadcast to the TV. |
+| Game state shape changes | The state version is incremented; saves from older versions are discarded rather than migrated. |
 | Windows opened in different browsers or profiles | Launcher explains this; a "TV not connected" indicator on the host. |
 | Malformed content JSON | Zod validation with readable error screen. |
 | Missing or huge image | Placeholder on error, `object-fit: contain`, preload on board load. |
@@ -176,4 +178,4 @@ Each step ends with a working, committable state.
 11. **Content.** Write the real questions (can run in parallel from step 2).
 
 ## 9. Definition of done (v1)
-A full 25-clue game can be played from setup to winner using both windows on an extended display. Refreshing either window mid-game loses nothing. The answer never appears on the TV before the host reveals it. It works offline from a production build.
+A full 25- or 30-clue game can be played from setup to winner using both windows on an extended display. Refreshing either window mid-game loses nothing. The answer never appears on the TV before the host reveals it. It works offline from a production build.

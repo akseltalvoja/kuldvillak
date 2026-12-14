@@ -3,10 +3,10 @@ import sampleGame from '../public/games/christmas-2026.json'
 import { contentHash } from '../src/content/fingerprint'
 import { parseGame } from '../src/content/validate'
 
-function validGame() {
+function validGame(categoryCount = 5) {
   return {
     title: 'Test',
-    categories: Array.from({ length: 5 }, (_, c) => ({
+    categories: Array.from({ length: categoryCount }, (_, c) => ({
       name: `Kategooria ${c + 1}`,
       clues: [100, 200, 300, 400, 500].map((value) => ({ value, question: 'K?', answer: 'V' })),
     })),
@@ -56,11 +56,13 @@ describe('parseGame', () => {
     expect(errors[0]).toContain('puudub')
   })
 
-  test('requires exactly 5 categories', () => {
-    const errors = errorsFor((g) => {
-      g.categories.pop()
-    })
-    expect(errors).toEqual(['Kategooriad: peab olema täpselt 5'])
+  test.each([5, 6])('accepts a game with %i categories', (categoryCount) => {
+    expect(parseGame(validGame(categoryCount)).ok).toBe(true)
+  })
+
+  test.each([4, 7])('rejects a game with %i categories', (categoryCount) => {
+    const result = parseGame(validGame(categoryCount))
+    expect(result).toEqual({ ok: false, errors: ['Kategooriad: peab olema 5 või 6'] })
   })
 
   test('requires exactly 5 clues per category', () => {

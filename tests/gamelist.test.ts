@@ -25,5 +25,10 @@ describe('public/games/index.json', () => {
   test('rejects bad ids and empty lists', () => {
     expect(parseGameList([]).ok).toBe(false)
     expect(parseGameList([{ id: '../x', title: 'a' }]).ok).toBe(false)
+    expect(parseGameList([{ id: 'a..b', title: 'a' }]).ok).toBe(false)
+  })
+
+  test('accepts dot-separated date-style ids', () => {
+    expect(parseGameList([{ id: 'christmas_12.12.2026', title: 'Christmas' }]).ok).toBe(true)
   })
 })

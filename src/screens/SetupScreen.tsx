@@ -14,7 +14,7 @@ type Row = { key: number; name: string; color: string }
 type Props = {
   notice?: string
   tvConnected: boolean
-  onStart: (gameId: string, hash: string, teams: TeamInput[]) => void
+  onStart: (gameId: string, hash: string, categoryCount: number, teams: TeamInput[]) => void
 }
 
 function describeProblem(problem: TeamProblem): string {
@@ -92,7 +92,7 @@ export function SetupScreen({ notice, tvConnected, onStart }: Props) {
       setContentErrors(result.errors)
       return
     }
-    onStart(gameId, contentHash(result.game), rows.map(({ name, color }) => ({ name, color })))
+    onStart(gameId, contentHash(result.game), result.game.categories.length, rows.map(({ name, color }) => ({ name, color })))
   }
 
   if (contentErrors) {

@@ -48,9 +48,9 @@ export function HostGame() {
       <SetupScreen
         notice={showDiscardNotice ? et.setup.discardedSave : undefined}
         tvConnected={tvConnected}
-        onStart={(gameId, contentHash, teams) => {
+        onStart={(gameId, contentHash, categoryCount, teams) => {
           setShowDiscardNotice(false)
-          dispatch({ type: 'startGame', gameId, contentHash, teams })
+          dispatch({ type: 'startGame', gameId, contentHash, categoryCount, teams })
         }}
       />
     )
@@ -98,7 +98,14 @@ function RunningBoard({ content, game, dispatch, tvConnected, onHighlight }: { c
           <Board game={content} state={game} onHighlight={onHighlight} onSelect={(categoryIndex, clueIndex) => dispatch({ type: 'selectClue', categoryIndex, clueIndex })} />
         )}
         {game.phase === 'clue' && active && clue && (
-          <ClueView category={content.categories[active.categoryIndex]} clue={clue} active={active} teams={game.teams} dispatch={dispatch} />
+          <ClueView
+            category={content.categories[active.categoryIndex]}
+            clue={clue}
+            active={active}
+            categoryCount={content.categories.length}
+            teams={game.teams}
+            dispatch={dispatch}
+          />
         )}
         {game.phase === 'winner' && <WinnerSummary teams={game.teams} />}
       </div>

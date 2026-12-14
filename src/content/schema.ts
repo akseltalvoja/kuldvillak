@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { et } from '../strings/et'
 
 export const CATEGORY_COUNT = 5
+export const MAX_CATEGORY_COUNT = 6
 export const CLUE_VALUES = [100, 200, 300, 400, 500] as const
 
 const text = z.string().trim().min(1)
@@ -42,7 +43,7 @@ export const CategorySchema = z
 
 export const GameSchema = z.object({
   title: text,
-  categories: z.array(CategorySchema).length(CATEGORY_COUNT),
+  categories: z.array(CategorySchema).min(CATEGORY_COUNT).max(MAX_CATEGORY_COUNT),
 })
 
 export type Clue = z.infer<typeof ClueSchema>

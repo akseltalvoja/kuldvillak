@@ -29,6 +29,7 @@ const started = () =>
     type: 'startGame',
     gameId: 'x',
     contentHash: 'h',
+    categoryCount: 5,
     teams: [
       { name: 'A', color: '#111' },
       { name: 'B', color: '#222' },

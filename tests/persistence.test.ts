@@ -3,11 +3,12 @@ import { loadState, parseSaved, saveState, STORAGE_KEY } from '../src/game/persi
 import { createInitialState, reduce } from '../src/game/reducer'
 import { STATE_VERSION, type GameState } from '../src/game/types'
 
-function midGame(): GameState {
+function midGame(categoryCount = 5): GameState {
   let s = reduce(createInitialState(), {
     type: 'startGame',
     gameId: 'g',
     contentHash: 'h',
+    categoryCount,
     teams: [
       { name: 'A', color: 'red' },
       { name: 'B', color: 'blue' },
@@ -24,6 +25,12 @@ describe('parseSaved', () => {
 
   test('round-trips a mid-game state exactly', () => {
     const state = midGame()
+    expect(parseSaved(JSON.stringify(state))).toEqual({ kind: 'ok', state })
+  })
+
+  test('round-trips the selected category count', () => {
+    const state = midGame(6)
+    expect(state.categoryCount).toBe(6)
     expect(parseSaved(JSON.stringify(state))).toEqual({ kind: 'ok', state })
   })
 
@@ -52,6 +59,14 @@ describe('parseSaved', () => {
     const bad = midGame()
     bad.active = { ...bad.active!, lockedOut: ['ghost'] }
     expect(parseSaved(JSON.stringify(bad))).toEqual({ kind: 'discarded' })
+
+    const outOfBounds = midGame()
+    outOfBounds.active = { ...outOfBounds.active!, categoryIndex: 5 }
+    expect(parseSaved(JSON.stringify(outOfBounds))).toEqual({ kind: 'discarded' })
+
+    const invalidHistory = midGame()
+    invalidHistory.history[1].active = { ...invalidHistory.history[1].active!, categoryIndex: 5 }
+    expect(parseSaved(JSON.stringify(invalidHistory))).toEqual({ kind: 'discarded' })
   })
 })
 

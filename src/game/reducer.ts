@@ -1,4 +1,4 @@
-import { CATEGORY_COUNT, CLUE_VALUES } from '../content/schema'
+import { CATEGORY_COUNT, CLUE_VALUES, MAX_CATEGORY_COUNT } from '../content/schema'
 import { clueKey, isClueUsed } from './selectors'
 import { validateTeams } from './teams'
 import { HISTORY_LIMIT, STATE_VERSION, type Action, type GameState, type Snapshot } from './types'
@@ -8,6 +8,7 @@ export function createInitialState(): GameState {
     version: STATE_VERSION,
     phase: 'setup',
     gameId: '',
+    categoryCount: CATEGORY_COUNT,
     contentHash: '',
     teams: [],
     usedClues: [],
@@ -50,11 +51,14 @@ export function reduce(state: GameState, action: Action): GameState {
 
   switch (action.type) {
     case 'startGame': {
-      if (state.phase !== 'setup' || validateTeams(action.teams).length > 0) return state
+      const validCategoryCount =
+        Number.isInteger(action.categoryCount) && action.categoryCount >= CATEGORY_COUNT && action.categoryCount <= MAX_CATEGORY_COUNT
+      if (state.phase !== 'setup' || !validCategoryCount || validateTeams(action.teams).length > 0) return state
       return {
         ...state,
         phase: 'board',
         gameId: action.gameId,
+        categoryCount: action.categoryCount,
         contentHash: action.contentHash,
         teams: action.teams.map((t, i) => ({ id: `t${i + 1}`, name: t.name.trim(), color: t.color, score: 0 })),
         usedClues: [],
@@ -69,7 +73,7 @@ export function reduce(state: GameState, action: Action): GameState {
         Number.isInteger(categoryIndex) &&
         Number.isInteger(clueIndex) &&
         categoryIndex >= 0 &&
-        categoryIndex < CATEGORY_COUNT &&
+        categoryIndex < state.categoryCount &&
         clueIndex >= 0 &&
         clueIndex < CLUE_VALUES.length
       if (state.phase !== 'board' || !inRange || isClueUsed(state, categoryIndex, clueIndex)) {
